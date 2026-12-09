@@ -1,0 +1,29 @@
+# Soviet Bicycles
+
+Technical proof of concept for Workers & Resources: Soviet Republic. Test Bicycle uses the existing personal road vehicle system and a locally assembled Fiat 126 placeholder. The build was checked against game version 1.2.0.9 (Steam build 26953348). See the [test record](docs/test_results.md) for gameplay validation status.
+
+## Build and load locally
+
+1. From the repository root in PowerShell, run:
+
+   ```powershell
+   .\tools\Build-TestBicycle.ps1 -GameRoot 'D:\SteamLibrary\steamapps\common\SovietRepublic'
+   ```
+
+   The builder copies the required assets from your game installation into `out/test_bicycle`. Move the generated folder aside before rebuilding. Keep the payload local because it contains game assets.
+2. In the game's Workshop menu, open Your Items (WIP) and create a vehicle item named **Soviet Bicycles PoC**. Use the personal car subtype if prompted. Supply a local square PNG preview and a text description if the form requests them. Use the local creation action and leave publishing untouched.
+3. In `media_soviet/workshop_wip/<generated ID>/`, copy the entire `out/test_bicycle` folder next to `workshopconfig.ini`. Add the following line once before `$END`. Keep the generated item and owner metadata.
+
+   ```ini
+   $OBJECT_VEHICLE test_bicycle
+   ```
+
+4. Refresh the WIP item or restart the game. Use a new disposable republic and look for **Test Bicycle** in the personal car catalog. If the item fails to load, first check the folder layout and search the game root's `log.html` for the item ID, `test_bicycle`, and parse or asset errors. [WIP vehicle packaging example](https://steamcommunity.com/app/784150/discussions/0/4842022494091830433/)
+5. Keep the generated WIP ID and the vehicle folder name stable across save and reload checks. To disable the test, exit the game and move only the PoC WIP folder out of `workshop_wip`. Keep it available for test saves that reference it.
+
+## Project notes
+
+- [Technical analysis](docs/technical_analysis.md)
+- [Test results and reproducible game tests](docs/test_results.md)
+- [Architecture](docs/architecture.md)
+- [Roadmap](docs/roadmap.md)

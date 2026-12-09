@@ -1,0 +1,67 @@
+# Technical analysis
+
+## Evidence labels
+
+- **Practically tested and confirmed** applies to an observed result. The test record distinguishes local file/build checks from game simulation.
+- **Documented, but not tested** applies to published behavior awaiting a local run.
+- **Technically suspected** applies to a plausible mechanism inferred from evidence.
+- **Not supported** applies to a feature absent from the reviewed public interface. Engine internals may have additional capabilities.
+- **Further investigation required** applies where evidence is insufficient.
+
+## Local installation and tools
+
+**Practically tested and confirmed.** Steam app 784150 is installed at `D:\SteamLibrary\steamapps\common\SovietRepublic`. `appmanifest_784150.acf` reports build 26953348. The existing game log reports v1.2.0.9 (64 bit DX11.1). `ModelViewer.exe`, vehicle content, Early Start vehicle definitions under `media_soviet/dlc3/vehicles`, and the local Workshop WIP directory are present. DLC data on disk alone does not establish entitlement. [Steam build record](https://steamdb.info/patchnotes/26953348/)
+
+**Documented, but not tested.** The game supports Workshop vehicle definitions, materials and models, building scripts, an in-game building editor, and a WIP item workflow. ModelViewer supports model/material preparation. The PoC uses existing NMF assets and requires no conversion tools. [General modding](https://wiki.hoodedhorse.com/Workers_Resources_Soviet_Republic/General_modding) ? [Vehicle script reference](https://steamcommunity.com/sharedfiles/filedetails/?id=1861143159)
+
+## Configuration evidence
+
+| Reference | Local evidence |
+| --- | --- |
+| `vehicles/personal_f126/script.ini` | Road vehicle, passenger resource, `$SKILL_PERSONAL 1`, four seats, 95 km/h, 0.58 t, 17 kW, consumption field set to zero, three sound bindings. Its particle line is prefixed with a minus. |
+| `dlc3/vehicles/h_single/script.ini` | Road vehicle with passenger capacity one and personal skill flag. `$HORSE`, `$SINGLE_HORSE_POWER`, horse materials, and state-specific NMF/NAF pairs invoke the horse presentation and propulsion path. |
+| `dlc3/vehicles/h_covered/script.ini` | Covered freight vehicle with four horse attachments, horse sound definitions, 0.55 t empty weight, no explicit motor power/speed. |
+| Installed Workshop item 3642818307, `CartHorse/script.ini` | Telega uses the road vehicle and horse attachment with a covered/general cargo configuration. Its material provides a local example of `$TEXTURE_MTL`. |
+| Workshop Stadion S11 | Public moped precedent. Item 2515826157 was absent from the detected Workshop library. Its script and fuel behavior remain unverified. [Workshop listing](https://steamcommunity.com/sharedfiles/filedetails/?id=2515826157) |
+
+The private horse establishes a one-seat personal vehicle precedent at the data level. The horse branch may change feed, visuals, routing to refueling points and availability of DLC assets. A horse-based trial would need its own controls and would not by itself prove zero resource use.
+
+| Test Bicycle entry | Intended behavior |
+| --- | --- |
+| `$TYPE VEHICLETYPE_ROAD`, `$SKILL_PERSONAL 1` | Standard road and personal ownership code paths. |
+| `$NAME_STR "Test Bicycle"` | Local English name. |
+| `$AVAILABLE 1930 3000` | Starts in 1930, with 3000 as the documented open-ended convention. |
+| `$MOVEMENT_SPEED 18`, `$MOVEMENT_EMPTY_WEIGHT 0.02` | 18 km/h and 20 kg empty mass. Runtime clamping and physics remain untested. |
+| `$RESOURCE_TRANSPORT_TYPE RESOURCE_TRANSPORT_PASSANGER`, `$RESOURCE_CAPACITY 1` | Passenger configuration with one seat. Confirm ownership and actual occupancy in the game. |
+| `$COST_RUB 4300`, `$COUNTRY 39006`, `$MOVEMENT_POWER_KW 17` | Donor market and propulsion values held fixed for the initial experiment. Market eligibility and the effect of inherited power on acceleration and fuel need checking. |
+| `$MOVEMENT_CONSPUMPTION 0` | Existing spelling and donor value. Runtime meaning is unknown. |
+| Sound and particle entries omitted | No explicit vehicle sound bindings or exhaust particles. Check fallback sounds, visible particles, and any simulation-level emissions separately. |
+| `$TEXTURE_MTL 0 diffuse.dds` | Diffuse texture resolved beside the material. The other slots use shared game textures. |
+
+## Fuel experiments in order
+
+1. **Consumption setting ? further investigation required.** All 88 matching base road scripts set `$MOVEMENT_CONSPUMPTION` to zero, including ordinary cars. It may be ignored or select default computation. Compare the candidate and a vanilla Fiat with fuel enabled, measure over a meaningful distance, then repeat with just this line omitted in a separate test run. Keep propulsion fixed. If both use fuel, isolate power in a later trial with a small positive value and verify movement before testing fuel.
+2. **Disable the fuel requirement ? not supported by the reviewed personal-road script interface.** No documented per-vehicle toggle was found. Game-wide fuel settings cannot demonstrate vehicle-specific fuel independence. If the car-based test fails, consider a separate horse-derived experiment only after identifying how feeding works in this build.
+3. **Maintain a full tank ? technically suspected via runtime extension.** No public configuration mechanism was found. A full indicator could still hide fuel purchases, startup gates, station reservations, or failure after reload. Treat this as a fallback experiment and measure those separately.
+4. **Exclude only bicycles from consumption and refueling ? technically suspected via runtime extension.** Verify that a supported API can identify the PoC vehicle and scope both movement consumption and refueling decisions, including after reload. Existing cars must continue to consume and seek fuel normally. No reviewed public API provides a documented bicycle fuel exemption.
+
+## Native loader assessment
+
+- **TesmioLoader ? documented, but not tested.** The standalone launcher loads a native DLL into the game and supplies a plugin SDK. The upstream resource and deposit examples establish a plausible route for future custom resources. The Workshop lists TesmioLoader 0.4.6 for this exact game version. Use a matching release and verify plugin compatibility independently. The examples do not establish bicycle-specific fuel behavior. [Upstream](https://github.com/MaxLegend/TesmioLoader) | [0.4.6 Workshop release](https://steamcommunity.com/sharedfiles/filedetails/?id=3773169177)
+- **Republic Mod Loader ? documented, but not tested.** RML 1.0.1 documents native API 1, Tesmio API 3/4 compatibility and an exact-build symbol cache. Upstream explicitly tested that release against 1.1.1.9. Compatibility with local 1.2.0.9 and the required vehicle callbacks remains open. Loader compatibility does not guarantee that a plugin's engine targets match. [Upstream](https://github.com/Ultimate-Universe/WRSR-RepublicModLoader) ? [SDK](https://github.com/Ultimate-Universe/WRSR-RepublicModLoader/blob/main/Source/docs/PLUGIN_SDK.md)
+
+## Follow-on feasibility
+
+| Request | Assessment |
+| --- | --- |
+| Vehicle-specific parking assignment | **Not supported** by the reviewed interface. Parking eligibility by citizen age, education and loyalty is documented. Model-based filters need separate evidence. |
+| Bicycle-only dealers | **Technically suspected** as a stock-based workflow by supplying only bicycles to a standard dealer. Enforced vehicle filtering is **not supported** by the reviewed interface. |
+| Reduced parking dimensions | **Technically suspected** through custom geometry and station placement. Vehicle bounding box, approach clearance and coexistence with ordinary cars require tests. |
+| Animated rider | **Further investigation required.** Horse state animations and driver attachment provide local precedents. Neither establishes a pedal animation linked to road speed. |
+| Bicycle production in existing vehicle plants | **Documented, but not tested.** Road vehicles use blueprints and vehicle production lines with costs derived from vehicle statistics. Confirm availability, input list and delivery to the dealer for this vehicle. |
+| Additional vehicle production materials | **Further investigation required.** A factory consuming resources and a vehicle blueprint costing resources are distinct systems. Evidence is needed for overriding per-blueprint inputs. |
+| Rubber as a trade resource | **Not supported** by the reviewed classic content interface. Loader resource examples make a prototype plausible. Check storage, transport, customs pricing, trade, and save migration before relying on it. |
+| Alternative recipes in one building | **Not supported** as a documented player-selectable general recipe mechanism. Separate variants can represent alternate processes if stock building recipes suffice. |
+| Separate cycleways | **Not supported** as a documented bicycle-specific routing network. A restricted road corridor could be explored, subject to verified access controls and normal road pathfinding. |
+
+[Personal vehicle routing](https://wiki.hoodedhorse.com/Workers_Resources_Soviet_Republic/Units) ? [Dealer](https://wiki.hoodedhorse.com/Workers_Resources_Soviet_Republic/Car_dealer) ? [Parking and production](https://wiki.hoodedhorse.com/Workers_Resources_Soviet_Republic/Question_and_answers) ? [Vehicle costs](https://wiki.hoodedhorse.com/Workers_Resources_Soviet_Republic/Vehicles)
