@@ -283,3 +283,19 @@ Verified redirects divided by hits are repeated candidate events. Neither run re
 | Dealer | 1/39 | 11/88 |
 
 **Further investigation required.** A near final bicycle candidate was observed. An over-limit rejection specifically at final ranking remains unconfirmed. The earlier long return used range-only mode. Repeat it with combined mode. Place another rack near shopping, leave a mixed lot nearby and track a visiting bicycle through arrival. Repeat with no eligible alternative and inspect retries. Check manual purchases and transfers separately. No global exclusion or permanent enforcement is established.
+
+## Bicycle dealer
+
+**Practically tested and confirmed, 2026-12-10.** Steam build 26953348, game 1.2.0.9. Built the local dealer beside the rack on a separate copy. Invited two groups of ten residents to provide workers and buyers. Used university preference and the 75% parking threshold. MSVC x64 /W4 builds and standalone assertions passed. Regenerated both fixtures separately and compared local output, with only line ending differences in dealer render configuration.
+
+| Check | Observation |
+| --- | --- |
+| Purchase catalog | Both a Fiat and bicycles could be bought for the test dealer. No import exclusion. |
+| Mixed stock | Dealer 44 was recognized by definition. Started with bicycle, Fiat, bicycle. After the first allocation the helper skipped Fiat at index 0 and accepted bicycle at index 1. Both bicycles reserved and reached ordinary lot 38. |
+| Fiat alone | The panel still counted one available Fiat, showed 100% progress and waiting buyers. No Fiat handover was observed there while attached. |
+| Ordinary dealer | Dealer 31 offered a Fiat normally, skipped rack 43 and assigned ordinary lot 38. Arrival was not confirmed in this run. |
+| Reload and reattach | Fresh stock again produced a Fiat skip followed by bicycle allocation to 38. |
+
+The mixed run recorded 1,036 offer checks, 1,023 verified skips and 13 common exits. The repeat recorded 74 checks, 73 skips and one exit. Neither reported unresolved offers. These counts include repeated checks of the same stock. Range and parking redirects continued. Both sessions detached normally.
+
+**Further investigation required.** The previously listed Fiat was absent after detached save/load. The repeat also showed an empty sales list after stopping the helper. No trace covers those transitions. Do not infer sale, deletion or persistence from the panel alone. Pausing alone is insufficient evidence of protection. Avoid incompatible inventory. Test catalog filtering before payment, freight delivery, loading with protected stock and larger populations before release.

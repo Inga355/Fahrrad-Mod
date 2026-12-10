@@ -37,3 +37,9 @@ Keep the access decision in `tools/ParkingAccess.h` independent of debugger offs
 Combined mode resolves the exact building definition on each candidate. Only the older single-lot experiment needs a map ID. The local fixture uses stock geometry so it remains usable when the helper stops. Keep existing reservations intact. A published asset would need its own registered identifier and a compatibility plan for existing saves.
 
 Four hardware slots cover two early searches, shared final ranking and dealer home allocation. The latter checks access only. Final ranking repeats the directional range check for the actual candidate. The early education search has no dedicated slot here. Validate fallback when no eligible lot survives before wider deployment. Bounded diagnostic samples never determine eligibility.
+
+## Dealer stock
+
+Separate the source dealer rule from destination parking. An exact dealer definition restricts automatic citizen handover to the same registered model used by range and parking. Ordinary dealers remain mixed. Skip incompatible stock before selection so later bicycles remain reachable. Recheck the dealer during home allocation. Keep inventory, prices, buyer priority, reservations and movement under game control.
+
+The combined helper temporarily reuses two hardware slots on the individual thread during synchronous dealer processing. The common exit restores the normal search layout. This depends on the pinned control flow. Revalidate exits, nesting and timing after updates. No persistent policy is written to the save. Preventing unsuitable imports and handling load transitions are separate release requirements.

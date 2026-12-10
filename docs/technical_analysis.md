@@ -135,7 +135,7 @@ These are connection lengths. Vehicle odometers can include parking manoeuvres a
 | Request | Assessment |
 | --- | --- |
 | Vehicle-specific parking assignment | **Not supported** by the reviewed interface. Parking eligibility by citizen age, education and loyalty is documented. A separate [runtime experiment](#parking-access) filters known selection paths. |
-| Bicycle-only dealers | **Technically suspected** as a stock-based workflow by supplying only bicycles to a standard dealer. Enforced vehicle filtering is **not supported** by the reviewed interface. |
+| Bicycle-only dealers | **Confirmed** for automatic handover with the combined helper. A per-model catalog filter is **not supported** by the reviewed building interface. |
 | Reduced parking dimensions | **Technically suspected** through custom geometry and station placement. Vehicle bounding box, approach clearance and coexistence with ordinary cars require tests. |
 | Animated rider | **Further investigation required.** Horse state animations and driver attachment provide local precedents. Neither establishes a pedal animation linked to road speed. |
 | Bicycle production in existing vehicle plants | **Documented, but not tested.** Road vehicles use blueprints and vehicle production lines with costs derived from vehicle statistics. Confirm availability, input list and delivery to the dealer for this vehicle. |
@@ -205,3 +205,11 @@ The local generator uses installed buildings_types/parking_small.ini, bbox and f
 Combined mode applies both predicates at early sites 1 and 3. At final ranking it looks up the candidate in the current lot's directional table (vehicle +0x4F0, table +0xCC0 to +0xCC8, stride 0x78, target +8, metres +0x70). Only finite bicycle distances above 1200 are excluded. A match with the reserved pointer at vehicle +0x4F8 protects a return. Unknown home context preserves stock selection. Missing distance leaves range unrestricted. A logged final distance of -1 includes unmeasured cars. Dealer allocation applies access alone. Identity is read again for each decision even after logging limits. Up to 64 rack instances are sampled for occupancy.
 
 **Further investigation required.** Exercise missing links, no alternatives, the second dispatch caller, manual purchase, transfers and relocation. The helper cannot enforce policy while detached. See the combined test record for measured coverage.
+
+## Dealer stock selection on Steam build 26953348
+
+The installed buildings_types/cardealer.ini uses TYPE_CAR_DEALER, STORAGE RESOURCE_TRANSPORT_VEHICLES 5, WORKERS_NEEDED 15 and WORKING_VEHICLES_NEEDED 10. The fixture retains stock parking, storage and connections. The generator replaces NAME 2043 with NAME_STR, copies the cardealer model, standard and emissive materials, bounds, fire data and editor icon, and registers a separate local building. The exact runtime identifier is `1900120121/soviet_bicycle_dealer`.
+
+Local executable inspection and live traces confirm the offer loop. At RVA 0x1E3B2F the game is about to select a vehicle into R14. Validate the R13 vector bounds, R9/R10 index, RCX entry, empty R14 and vehicle reservation matching RSI. Resolve dealer and model identifiers using bounded terminated reads. For an incompatible model at the registered dealer, resume the existing increment at 0x1E3B12. Missing context retains stock offer selection. The separate home candidate check can still reject the sale when identity is readable.
+
+For a retained offer, slot 3 watches home allocation and slot 0 watches the common exit at 0x1E3E18. Restore early site 1 and offer selection on exit. Final ranking and early site 3 remain armed. The executable hash and instruction checks gate attachment. Repeated skips are counted and sample output is bounded. An incompatible vehicle can still generate frequent debugger events. No purchase dialog, cargo delivery or inventory mutation is implemented.

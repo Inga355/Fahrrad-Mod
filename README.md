@@ -4,7 +4,7 @@ Technical proof of concept for Workers & Resources: Soviet Republic. Test Bicycl
 
 Use **Test Bicycle 0 kW 22 km/h** (`test_bicycle_0kw_22`) for development. It uses stock trip selection unless the optional Windows range prototype is running.
 
-## Run the combined rack and 1,200 m experiment
+## Run the combined dealer, rack and 1,200 m experiment
 
 Build ParkingProbe below. Load a disposable save in Steam and pause. From the repository root run `.\tools\Start-BicycleRange.ps1` in PowerShell, wait for attachment and resume play. The equivalent manual command is `out\ParkingProbe.exe PID 1800 --combined`. The prototype expires after 30 minutes by default. Keep the console open and restart it for another session. Stop early with Ctrl+C and wait for detachment. Stock selection resumes on detach. Trips already chosen can persist.
 
@@ -17,6 +17,12 @@ After preparing the registered vehicle draft below, run `.\tools\Build-TestRack.
 Copy the complete new `out/1900120120` directory into `media_soviet/workshop_wip`. Load a disposable save and search Workshop buildings for **Test Bicycle Rack**. Connect it to a road near housing. It looks like the six-space small lot. Each instance is identified automatically when considered. No map number is needed. Normal lots accept both models. See [combined tests](docs/test_results.md#combined-parking-and-range).
 
 Pause and detach before loading another save. Restart the helper after loading. With the helper stopped the fixture is ordinary parking. Keep both drafts for dependent saves. To remove the experiment, exit and move only the test draft outside WIP, then use a save from before placement.
+
+### Optional local bicycle dealer
+
+Run `.\tools\Build-TestRack.ps1 -GameRoot "D:\SteamLibrary\steamapps\common\SovietRepublic" -Dealer` after preparing the vehicle draft. Check that 1900120121 is unused in WIP and subscriptions. Copy the complete generated `out/1900120121` folder into `media_soviet/workshop_wip`. Never publish this synthetic item. Reload a disposable save and search Workshop buildings for **Test Bicycle Dealer**. Provide workers, eligible residents, road access and available parking. Keep the draft installed for dependent saves.
+
+Rebuild ParkingProbe and use the same combined launcher. Only the registered bicycle can be handed to citizens by this dealer on the tested path. Ordinary dealers stay mixed. The purchase catalog still accepts cars. Supply bicycles only. An unwanted car occupies space, attracts repeated checks and may sell whenever the helper is inactive, including around reload. Pause and detach before loading. Restart after loading. See [dealer evidence](docs/test_results.md#bicycle-dealer).
 
 ## Build and load locally
 
