@@ -20,6 +20,12 @@
 
 Test Bicycle's catalog displayed 1930 onward and 18 km/h. The vehicle panel showed 0.02 t, 17 kW and capacity one. The stock F 126p showed 0.58 t, 17 kW, 95 km/h and capacity four. Both reached the destination depot. The prototype consumed about three times as much fuel on this short transfer. The route and rounded odometers characterize this run only. The test did not isolate the cause of the difference. A depot transfer confirms road movement and consumption. Citizen-owned trips, refueling behavior, the 1930 start, and reload remain pending.
 
+## Empty-tank follow-up
+
+**Practically tested and confirmed.** Starting from Bicycle Fuel Result in 1.2.0.9, Test Bicycle left the depot with 13.76 L and an odometer reading of 0.22 km. During the next depot transfer it reached 18 km/h. A later moving sample showed 17 km/h and 2.44 L, with the depot still listed as the destination. It stopped before completing the transfer with 0.00 L and about 1.04 km on the odometer. The vehicle panel reported that refueling was required and no stations were in range. The live game was paused, and the saved post-drive reference was retained.
+
+**Further investigation required.** This run verifies fuel depletion and the stop condition. The route had no reachable station, so the first station search, reservation threshold, and the behavior of a vehicle held at full capacity remain unverified.
+
 ## Reproducible game test
 
 Follow the [local packaging instructions](../README.md#build-and-load-locally). Start a new sandbox republic with fuel and vehicle availability enabled, realistic mode off for quick construction, and enough rubles and dollars for controls. Select 1930 with Early Start when available. Use a later start to exercise behavior if the 1930 start is unavailable, and record the date check as pending. Disable unrelated Workshop items where possible. Record game version, settings, WIP ID and the script variant. Save as `Soviet Bicycles PoC - Baseline`.
