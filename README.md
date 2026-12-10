@@ -21,6 +21,17 @@ Technical proof of concept for Workers & Resources: Soviet Republic. Test Bicycl
 4. Refresh the WIP item or restart the game. Use a new disposable republic and look for **Test Bicycle** in the personal car catalog. If the item fails to load, first check the folder layout and search the game root's `log.html` for the item ID, `test_bicycle`, and parse or asset errors. [WIP vehicle packaging example](https://steamcommunity.com/app/784150/discussions/0/4842022494091830433/)
 5. Keep the generated WIP ID and the vehicle folder name stable across save and reload checks. To disable the test, exit the game and move only the PoC WIP folder out of `workshop_wip`. Keep it available for test saves that reference it.
 
+## Build the fuel test variants
+
+Run `.\tools\Build-FuelVariants.ps1` after building `out/test_bicycle`. Copy the two new folders from `out` next to the baseline in the local WIP item. Add both registrations once before `$END` in `workshopconfig.ini`.
+
+```ini
+$OBJECT_VEHICLE test_bicycle_no_consumption_entry
+$OBJECT_VEHICLE test_bicycle_1kw
+```
+
+Reload the test republic and search for **Test Bicycle No Consumption Entry** and **Test Bicycle 1 kW** in the vehicle catalog. The first variant omits `$MOVEMENT_CONSPUMPTION`. The second retains that entry and sets `$MOVEMENT_POWER_KW` to `1`.
+
 ## Project notes
 
 - [Technical analysis](docs/technical_analysis.md)

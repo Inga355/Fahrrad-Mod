@@ -32,6 +32,33 @@ Test Bicycle's catalog displayed 1930 onward and 18 km/h. The vehicle panel show
 
 This confirms station routing from an indicated empty tank, successful refueling, and resumption of the depot trip in this setup. The exact point at which the station was selected preceded this observation. A stock Fiat station visit, a controlled high-fuel approach to the same spur, and sustained full-tank behavior remain pending.
 
+## Depot transfer with separate fuel variants
+
+**Practically tested and confirmed.** In version 1.2.0.9 (Steam build 26953348), reloading the separate local **Bicycle Refuel** save restored the baseline Test Bicycle at the eastern depot with 81.38 L and approximately 1.96 km on its odometer. Both new WIP variants appeared in the depot catalog and were bought there. Both displayed 0.02 t, a maximum speed of 18 km/h and capacity for one passenger.
+
+On 29 January 1980 in-game, both variants drove the east-to-southwest depot route at an indicated 17 km/h. Each reading below is from that vehicle's panel during the transfer. The vehicles departed separately, so the samples represent different points on the route.
+
+| Variant | Power | Initial fuel | Moving sample | Fuel decrease | Sample odometer |
+|---|---:|---:|---:|---:|---:|
+| Test Bicycle No Consumption Entry | 17 kW | 17.68 L | 15.40 L | 2.28 L | ~0.13 km |
+| Test Bicycle 1 kW | 1 kW | 1.04 L | 0.76 L | 0.28 L | ~0.29 km |
+
+Both variants subsequently appeared in the southwest depot inventory alongside the baseline and the F 126p. The 1 kW variant displayed a refueling icon during the transfer with 0.52 L at approximately 0.54 km. Both variants refueled on the outbound leg and arrived with 85.10 L and 5.01 L respectively. These arrival readings are the starting values for the return leg. The outbound purchase-to-arrival readings include a refill and cannot be used to calculate consumption.
+
+Reducing the configured power by a factor of 17 reduced the initial fuel volume by the same factor. The samples do not establish tank capacity, usable range or the station-search threshold. The reload check above covers the original prototype parked at a depot. Ownership, persistence in transit and restoration of the new variants need separate tests.
+
+### Return trip after refueling
+
+**Practically tested and confirmed.** The three bicycle definitions were transferred from the southwest depot to the eastern depot on 2–4 February 1980. The direct depot route is approximately 0.45 km based on the baseline odometer. Fuel readings are from the parked vehicles before departure and after arrival. Intermediate readings declined, and no additional refill was observed on the return trip.
+
+| Vehicle | Fuel at departure | Fuel at arrival | Fuel decrease |
+|---|---:|---:|---:|
+| Test Bicycle, 17 kW, consumption entry set to zero | 73.86 L | 66.41 L | 7.45 L |
+| Test Bicycle No Consumption Entry, 17 kW | 85.10 L | 77.46 L | 7.64 L |
+| Test Bicycle 1 kW, consumption entry set to zero | 5.01 L | 4.56 L | 0.45 L |
+
+Omitting the entry left consumption in the same range as the baseline. The 1 kW variant used roughly one seventeenth as many litres, while both variants used about 9% of the fuel they had at departure. The results are from one transfer with sequential departures and different initial fill levels. They do not measure maximum range or isolate the effect of moving time.
+
 ## Reproducible game test
 
 Follow the [local packaging instructions](../README.md#build-and-load-locally). Start a new sandbox republic with fuel and vehicle availability enabled, realistic mode off for quick construction, and enough rubles and dollars for controls. Select 1930 with Early Start when available. Use a later start to exercise behavior if the 1930 start is unavailable, and record the date check as pending. Disable unrelated Workshop items where possible. Record game version, settings, WIP ID and the script variant. Save as `Soviet Bicycles PoC - Baseline`.
@@ -55,4 +82,4 @@ Record pass, fail or blocked with a screenshot or observed value and the save na
 | Fleet effect | From the same baseline, compare 0, 1, 5 and 10 bicycles with fixed background traffic, topology and game speed. Record completed trips, peak queue length and trip time over identical simulation intervals. The placeholder uses the Fiat footprint, which limits conclusions about actual bicycle geometry. |
 | Save and restore | Save to a new name with vehicles parked and in transit. Quit and reload with the same WIP ID. Verify ownership, position, fuel, and resumed trips. |
 
-If fuel is consumed, repeat the same route with only the consumption entry omitted before changing propulsion or considering native extensions. Keep the baseline save and record which variant created each follow-up save.
+Use the [separate fuel variants](../README.md#build-the-fuel-test-variants) to reproduce the consumption-entry and low-power checks. Keep the baseline save and record which variant created each follow-up save.
