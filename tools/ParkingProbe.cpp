@@ -25,6 +25,8 @@ bool tripTest, waitingForRemoteLot, familyTest;
 bool rackMode, combined;
 int rackId;
 constexpr Address homeSite = 0x1e2e8e, homeNext = 0x1e2fd1;
+constexpr Address offerSite = 0x1e3b2f, offerNext = 0x1e3b12, dealerEnd = 0x1e3e18;
+unsigned offers, rejectedOffers, incompleteOffers, dealerEnds;
 constexpr Address finalSite = 0x873576, finalNext = 0x87361d;
 constexpr Address advance[] = {0x866d92, 0x86a453, 0x86c1e0};
 unsigned redirected[4]{};
@@ -104,6 +106,13 @@ bool signaturesMatch()
         }
         if (rackMode && i == 3)
         {
+            const BYTE offer[] = {0x49,0x8b,0x45,0,0x41,0x8b};
+            const BYTE advanceOffer[] = {0x49,0x8b,0x45,8,0x41,0xff};
+            const BYTE finish[] = {0x45,0x33,0xc9,0x48,0x8d,0x0d};
+            if (combined && (!read(base + offerSite, bytes) || memcmp(bytes, offer, sizeof offer) ||
+                             !read(base + offerNext, bytes) || memcmp(bytes, advanceOffer, sizeof advanceOffer) ||
+                             !read(base + dealerEnd, bytes) || memcmp(bytes, finish, sizeof finish)))
+                return false;
             const BYTE branch[] = {0x0f,0x85,0x3d,0x01,0,0};
             const BYTE next[] = {0xff,0xc3,0x49,0x8b,0x8e,0xb0};
             const BYTE caller[] = {0xe8,0x0d,0xf0,0xff,0xff};
@@ -555,11 +564,17 @@ void homeCandidate(CONTEXT &c)
     }
     if (sales.size() < 64)
         sales.emplace(v, SaleWatch{pointer(v + 0x1748), pointer(v + 0x4f8), c.Rdi, false});
-    bool skip = rejectParking(model, candidateRack(c.R13, id), false);
+    // Restrict only the stock dealer handover. Never remove imported inventory.
+    char dealer[128]{};
+    if (!read(pointer(c.Rdi + 0x318), dealer) || !memchr(dealer, 0, sizeof dealer))
+        dealer[0] = 0;
+    bool blocked = combined && rejectDealerSale(dealer, model);
+    bool skip = rejectParking(model, candidateRack(c.R13, id), false) || blocked;
     if (skip) c.Rip = base + homeNext;
     static std::set<std::tuple<int, int, std::string>> seen;
     if (seen.size() < 128 && seen.emplace(source, id, model).second)
-        printf("dealer=%d candidate=%d model=%s action=%s\n", source, id, model, skip ? "skip" : "stock");
+        printf("dealer=%d candidate=%d model=%s action=%s definition=%s dealer_block=%d\n",
+               source, id, model, skip ? "skip" : "stock", dealer, blocked);
 }
 
 // A destination building can be reachable from several lots. The game ranks
@@ -736,10 +751,36 @@ void observe(int site, CONTEXT &c)
            from, to, home, metres, decision);
 }
 
+// The stock loop has validated RCX and is about to select it in R14.
+// Reuse its increment so a rejected car cannot hide a bicycle later in stock.
+bool skipOffer(const CONTEXT &c)
+{
+    ++offers;
+    Address first = pointer(c.R13), end = pointer(c.R13 + 8);
+    char dealer[128]{}, model[128]{};
+    int id{};
+    if (!first || end <= first || (end - first) % 8 || c.R9 >= (end - first) / 8 ||
+        c.R9 != c.R10 || pointer(first + 8 * c.R9) != c.Rcx || c.R14 ||
+        pointer(c.Rcx + 0x4f8) != c.Rsi || !read(c.Rsi, id) || id <= 0 ||
+        !read(pointer(c.Rsi + 0x318), dealer) || !dealer[0] || !memchr(dealer, 0, sizeof dealer) ||
+        !read(pointer(c.Rcx + 0x1748) + 0x200, model) || !model[0] || !memchr(model, 0, sizeof model))
+    {
+        ++incompleteOffers;
+        return false;
+    }
+    bool skip = rejectDealerSale(dealer, model);
+    static std::set<std::tuple<int, Address, std::string>> seen;
+    if (seen.size() < 128 && seen.emplace(id, c.R9, model).second)
+        printf("offer dealer=%d definition=%s index=%llu model=%s action=%s\n",
+               id, dealer, c.R9, model, skip ? "next" : "stock");
+    return skip;
+}
+
 struct Thread
 {
     HANDLE handle;
     CONTEXT original;
+    bool inDealer = false;
 };
 std::map<DWORD, Thread> threads;
 
@@ -760,7 +801,7 @@ bool arm(DWORD id)
     c.Dr0 = base + sites[0];
     c.Dr1 = base + sites[1];
     c.Dr2 = base + sites[2];
-    c.Dr3 = base + sites[3];
+    c.Dr3 = base + (combined ? offerSite : sites[3]);
     c.Dr7 = (c.Dr7 & ~0xffff00ffULL) | 0x55;
     return SetThreadContext(thread, &c) != FALSE;
 }
@@ -807,11 +848,35 @@ DWORD exception(const DEBUG_EVENT &event, bool &initialBreak, bool draining)
     }
     for (int i = 0; i < 4; ++i)
     {
-        if (c.Rip != base + sites[i] || (!draining && !(c.Dr6 & (1ULL << i))))
+        // During this thread's synchronous dealer call, borrow early search
+        // slot 0 for the common exit and use slot 3 for home allocation.
+        bool &inside = it->second.inDealer;
+        Address site = combined && inside && i == 0 ? dealerEnd :
+                       combined && !inside && i == 3 ? offerSite : sites[i];
+        if (c.Rip != base + site || (!draining && !(c.Dr6 & (1ULL << i))))
             continue;
         if (!draining)
-            observe(i, c);
-        bool moved = c.Rip != base + sites[i];
+        {
+            if (site == offerSite && combined)
+            {
+                if (skipOffer(c)) c.Rip = base + offerNext;
+                else
+                {
+                    inside = true;
+                    c.Dr0 = base + dealerEnd;
+                    c.Dr3 = base + homeSite;
+                }
+            }
+            else if (site == dealerEnd && combined)
+            {
+                ++dealerEnds;
+                inside = false;
+                c.Dr0 = base + sites[0];
+                c.Dr3 = base + offerSite;
+            }
+            else observe(i, c);
+        }
+        bool moved = c.Rip != base + site;
         if (!moved)
             c.EFlags |= 0x10000;
         c.Dr6 &= ~(1ULL << i);
@@ -824,6 +889,8 @@ DWORD exception(const DEBUG_EVENT &event, bool &initialBreak, bool draining)
             check.ContextFlags = CONTEXT_CONTROL;
             if (!GetThreadContext(it->second.handle, &check) || check.Rip != c.Rip)
                 failed = true;
+            else if (combined && site == offerSite)
+                ++rejectedOffers;
             else if (++redirected[i] == 1)
                 printf("site=%d first verified redirect to stock advance\n", i + 1);
         }
@@ -919,7 +986,7 @@ int wmain(int argc, wchar_t **argv)
         return 1;
     }
     if (combined)
-        puts("Combined rack and 1200 m bicycle filter. Detach before reloading.");
+        puts("Combined dealer, rack and 1200 m bicycle filter. Detach before reloading.");
     else if (rackMode)
         printf("Parking experiment, lot=%d (0 observes only). Range off. Do not reload or rebuild the lot.\n", rackId);
     else if (tripTest)
@@ -1015,6 +1082,9 @@ int wmain(int argc, wchar_t **argv)
                linkedVehicleChecks);
     if (education)
         printf("tier=1 checks=%u early_exits=%u (site 1 disabled)\n", ageChecks, ageExits);
+    if (combined)
+        printf("offers=%u unresolved=%u verified_skips=%u exits=%u\n",
+               offers, incompleteOffers, rejectedOffers, dealerEnds);
     if (rackMode)
         printf("dealer hits=%u unresolved=%u verified_redirects=%u (site 2 below is final parking)\n",
                hits[3], invalid[3], redirected[3]);

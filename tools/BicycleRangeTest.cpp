@@ -4,6 +4,15 @@
 
 int main()
 {
+    constexpr auto dealer = "1900120121/soviet_bicycle_dealer";
+    assert(rejectDealerSale(dealer, "personal_f126"));
+    assert(rejectDealerSale(dealer, "3853762162/test_bicycle_0kw"));
+    assert(!rejectDealerSale(dealer, bicycle));
+    assert(!rejectDealerSale(dealer, ""));
+    assert(!rejectDealerSale("cardealer", "personal_f126"));
+    assert(!rejectDealerSale("cardealer", bicycle));
+    assert(!rejectDealerSale("1900120121/soviet_bicycle_dealer2", "personal_f126"));
+    assert(!rejectDealerSale("", "personal_f126"));
     assert(registeredRack("1900120120/soviet_bicycle_rack"));
     assert(!registeredRack("parking_small"));
     assert(!registeredRack("1900120120/soviet_bicycle_rack_extra"));
