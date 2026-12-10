@@ -15,7 +15,9 @@
 using Address = unsigned long long;
 static_assert(sizeof(void *) == 8);
 // The fourth breakpoint counts decisions immediately before the second loop.
-constexpr Address sites[] = {0x866967, 0x86a0f7, 0x86be77, 0x86a089};
+Address sites[] = {0x866967, 0x86a0f7, 0x86be77, 0x86a089};
+bool education;
+unsigned ageChecks, ageExits;
 constexpr char expectedHash[] = "3eb4649c01c6a4e01f86ace3bd8135d6359ec3774cf93e17ab69c0f1b65e6d28";
 constexpr char bicycle[] = "3853762162/test_bicycle_0kw_22";
 HANDLE game;
@@ -74,10 +76,13 @@ bool signaturesMatch()
                                     {0x4e, 0x8b, 0x6c, 0x08, 0x08},
                                     {0x4e, 0x8b, 0x74, 0x08, 0x08},
                                     {0x8d, 0x04, 0x11, 0x85, 0xc2}};
+    const BYTE ageBranch[] = {0x0f, 0x83, 0x76, 0xff, 0xff, 0xff};
     for (int i = 0; i < 4; ++i)
     {
-        BYTE bytes[5];
-        if (!read(base + sites[i], bytes) || memcmp(bytes, instructions[i], sizeof bytes))
+        BYTE bytes[6];
+        bool age = education && i == 0;
+        if (!read(base + sites[i], bytes) ||
+            memcmp(bytes, age ? ageBranch : instructions[i], age ? sizeof ageBranch : sizeof instructions[i]))
             return false;
     }
     return true;
@@ -105,6 +110,26 @@ Address vehicleAt(int site, Address frame)
 
 void observe(int site, const CONTEXT &c)
 {
+    if (education && site == 0)
+    {
+        // JAE after comparing 15.0 to age for education tier 1.
+        bool exits = !(c.EFlags & 1);
+        ++ageChecks;
+        ageExits += exits;
+        Address parent = pointer(c.Rdx + 0xc8);
+        Address vehicle = pointer(parent + 0x688);
+        float age{}, level{}, parentAge{};
+        char model[128]{};
+        if (vehicle && read(c.Rdx + 0xd4, age) && read(c.Rdx + 0xa8, level) &&
+            read(parent + 0xd4, parentAge) && read(pointer(vehicle + 0x1748) + 0x200, model))
+        {
+            static unsigned printed;
+            if (printed++ < 64)
+                printf("tier=1 age=%.3f level=%.3f linked_age=%.3f model=%.127s early_exit=%d\n",
+                       age, level, parentAge, model, exits);
+        }
+        return;
+    }
     if (site == 3)
     {
         // The game enters the parking search for nonnegative modes or -2.
@@ -249,9 +274,12 @@ DWORD positiveNumber(const wchar_t *text)
 
 int wmain(int argc, wchar_t **argv)
 {
-    if (argc != 3)
+    education = argc == 4 && !wcscmp(argv[3], L"--education");
+    if (education)
+        sites[0] = 0x869d31;
+    if (argc != 3 && !education)
     {
-        puts("Usage: ParkingProbe.exe SOVIET64_PID seconds (1..1800). Ctrl+C stops early.");
+        puts("Usage: ParkingProbe.exe SOVIET64_PID seconds (1..1800) [--education]. Ctrl+C stops early.");
         return 2;
     }
     DWORD pid = positiveNumber(argv[1]);
@@ -375,7 +403,9 @@ int wmain(int argc, wchar_t **argv)
     CloseHandle(game);
     printf("site=2 prerequisite passed=%u skipped=%u linked_vehicle_checks=%u\n", gatePassed, gateSkipped,
            linkedVehicleChecks);
-    for (int i = 0; i < 3; ++i)
+    if (education)
+        printf("tier=1 checks=%u early_exits=%u (site 1 disabled)\n", ageChecks, ageExits);
+    for (int i = education ? 1 : 0; i < 3; ++i)
         printf("site=%d hits=%u unresolved=%u\n", i + 1, hits[i], invalid[i]);
     puts(failed ? "Probe error. Check attachment and cleanup." : (exited ? "Game exited." : "Detached."));
     return failed ? 1 : 0;

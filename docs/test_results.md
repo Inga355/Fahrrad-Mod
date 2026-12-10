@@ -155,3 +155,13 @@ Sites 1 and 3 both exposed the exact 22 km/h bicycle, the earlier 18 km/h varian
 A Fiat search from 25 showed candidate 28 at 1,668.93 m with possible_home 33. Current lot and the tentative home field can differ. The meaning of that field needs independent confirmation. The stop marker ended observation with Detached. A stale marker prevented startup. Malformed PID and duration 1801 returned exit code 2.
 
 **Further investigation required.** In a separate copy, provide a working school within walking distance of a remote workplace parking lot, outside walking range of the home block. Arrange a commuting Fiat owner with a child aged 7–15 needing basic education. Compare a childless driver and, if possible, a bicycle owner. Record prerequisite passes, linked vehicle checks, resolved site 2 rows and visible trip purpose. A missing hit alone cannot exclude this path for single-seat vehicles.
+
+### Education age check
+
+**Practically tested and confirmed.** On build 26953348, 22–23 April 1980 in the test republic, the citizen panels showed an eight-year-old with education 1.03 and a 29-year-old parent owning an F 126p. During displayed school time the child was at home. The education probe recorded age 8.324, education 1.030, linked age 29.028, model personal_f126 and a taken early exit. Attribution uses matching panel values. No unique name or ID was collected.
+
+Local disassembly shows the routine truncates education at RVA `0x869D1A`. For tier 1 it compares 15.0 against age. The observed carry flag at `0x869D31` selected the return path at `0x869CAD` before the parking search. This explains why this household cannot exercise site 2 at these values.
+
+Across all households, 5 of 10 tier 1 checks exited at this branch. The downstream prerequisite skipped all 5 observations, with zero readable linked vehicle pointers. These aggregate counts cannot be paired by household. Site 2 had zero hits. Site 3 had 69 resolved inspections. Site 1 was disabled for this run. Both this run and a paused default-mode smoke test detached successfully. An unknown option returned 2.
+
+**Further investigation required.** For a positive test select a child aged 7–14 with education below 1.00 and a parent driving to work near the remote school. Keep the school outside walking distance from home. This bypasses the observed tier 1 exit. Other prerequisites may still prevent a parking search. No evidence yet establishes whether a single-seat bicycle can enter this loop.
