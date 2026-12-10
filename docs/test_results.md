@@ -6,8 +6,8 @@
 | --- | --- | --- |
 | Install identification | Steam manifest build 26953348 and existing game log v1.2.0.9 | Practically tested and confirmed |
 | Local build | Builder generated the seven expected payload files from the installed Fiat 126 and the project script | Practically tested and confirmed |
-| Workshop packaging | Item registration via `$OBJECT_VEHICLE` follows a public example and an installed Workshop item | Documented, but not tested |
-| Gameplay | The direct executable and setup launcher exposed no targetable game window to Windows automation. Steam Library opened, but its search field could not be confirmed as focused by the automation tool. No PoC item was registered and no separate test save was created. | Further investigation required |
+| Workshop packaging | The game created and listed a private Test Bicycle WIP entry. The local payload and its registration directive were verified on disk. Catalog discovery is still a separate check. | Practically tested and confirmed |
+| Gameplay | The game main menu was reached via Steam. A fresh 1980 republic was started with Buildings + Vehicles energy management, which explicitly enables fuel consumption. The game confirmed creation of the local save `Bicycle Fuel Test`, and its files were verified on disk. The save is an empty baseline. Depot placement attempts were rejected with an infrastructure error, so vehicle catalog presence, purchase, and fuel measurements remain unverified. | Further investigation required |
 
 ## Reproducible game test
 
