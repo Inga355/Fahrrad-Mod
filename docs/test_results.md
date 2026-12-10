@@ -258,3 +258,28 @@ Game 1.2.0.9, Steam build 26953348, disposable comparison republic, 10 December 
 All three final skips involved the Fiat without a reservation at 42. The sampled lists showed no additional visiting Fiat after the revision. The previously reserved Fiat remained eligible. The probe detached normally. Standalone MSVC x64 assertions for parking and range passed. The rebuilt audit, active parking and original limit modes each attached and detached on the paused game.
 
 **Further investigation required.** Demonstrate a visiting bicycle arriving at a rack away from home, exercise the second final caller, and repeat on an empty rack with enforcement active before resuming. Test direct purchases and transfers separately. The experiment demonstrates selective access on observed automatic paths. It does not establish universal exclusion, persistent rack identity or combined distance enforcement.
+
+## Combined parking and range
+
+**Practically tested and confirmed, 2026-12-10.** Game 1.2.0.9, Steam build 26953348. MSVC x64 compiled the probe and policy assertions with /W4. Assertions passed, including exact identity, near matches, the inclusive boundary, the next larger float and protected returns.
+
+Saved a separate baseline before construction. Built the local six-space Test Bicycle Rack near housing in Premo. Ran --combined without a lot argument. Only lot 43 matched. The visually identical stock lots 25, 33 and 42 stayed mixed. Stock means the candidate remained available to the game's own checks.
+
+| Observation | Result |
+| --- | --- |
+| Bicycle to rack 43 | Eligible from 42 at 219.64 m. Skipped from 33 at 1,387.80 m. The reverse leg from 43 to 33 was also skipped for a bicycle based at 43. |
+| Ordinary lots | Bicycle eligible at 1,194.97 m including final ranking, skipped at 1,821.21 m. Fiat remained eligible at 1,821.21 m. |
+| Fiat to rack | Skipped even at 89.24 m. Final ranking caller 0x86F116 also skipped the rack. |
+| Dealer 31 | Skipped rack for Fiat. A Fiat reached ordinary lot 42. Two registered bicycles reserved 43. One reached it before saving. |
+| Reload | Detached, saved separately, loaded again in the same game process and restarted the helper. Definition matched again. Both reservations survived. Both bicycles subsequently matched current and reserved lot 43 and appeared in the parking panel. Dealer skipped 43 for Fiat again. |
+
+Verified redirects divided by hits are repeated candidate events. Neither run reported unresolved contexts at the four sites. Both detached normally.
+
+| Stage | Before save | After reload |
+| --- | ---: | ---: |
+| Early 1 | 37/231 | 7/49 |
+| Final ranking | 1/35 | 1/10 |
+| Early 3 | 574/3716 | 133/840 |
+| Dealer | 1/39 | 11/88 |
+
+**Further investigation required.** A near final bicycle candidate was observed. An over-limit rejection specifically at final ranking remains unconfirmed. The earlier long return used range-only mode. Repeat it with combined mode. Place another rack near shopping, leave a mixed lot nearby and track a visiting bicycle through arrival. Repeat with no eligible alternative and inspect retries. Check manual purchases and transfers separately. No global exclusion or permanent enforcement is established.

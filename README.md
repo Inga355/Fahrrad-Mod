@@ -4,11 +4,19 @@ Technical proof of concept for Workers & Resources: Soviet Republic. Test Bicycl
 
 Use **Test Bicycle 0 kW 22 km/h** (`test_bicycle_0kw_22`) for development. It uses stock trip selection unless the optional Windows range prototype is running.
 
-## Run the experimental 1,200 m limit
+## Run the combined rack and 1,200 m experiment
 
-Build ParkingProbe below. Load a disposable save in Steam and pause. From the repository root run `.\tools\Start-BicycleRange.ps1` in PowerShell, wait for attachment and resume play. The equivalent manual command is `out\ParkingProbe.exe PID 1800 --limit`. The prototype expires after 30 minutes by default. Keep the console open and restart it for another session. Stop early with Ctrl+C and wait for detachment. Stock selection resumes on detach. Trips already chosen can persist.
+Build ParkingProbe below. Load a disposable save in Steam and pause. From the repository root run `.\tools\Start-BicycleRange.ps1` in PowerShell, wait for attachment and resume play. The equivalent manual command is `out\ParkingProbe.exe PID 1800 --combined`. The prototype expires after 30 minutes by default. Keep the console open and restart it for another session. Stop early with Ctrl+C and wait for detachment. Stock selection resumes on detach. Trips already chosen can persist.
 
-Only `3853762162/test_bicycle_0kw_22` is registered. Each recognized search compares the stored road length from the current lot with 1,200 m. Longer candidates are skipped unless the destination matches the tentative reserved lot or required context is missing. This is a per-leg rule. A [1,680.59 m reserved return](docs/test_results.md#confirmed-long-return) completed with the filter active. Chained trips can still lead far from home. A later parking choice can also differ from the early candidate. The range prototype has no final distance check yet. No loader, installation or save conversion is required. Debugger overhead makes this a test tool. See [live evidence and limits](docs/test_results.md#active-bicycle-range-filter).
+Only `3853762162/test_bicycle_0kw_22` is registered. Each recognized search compares the stored road length from the current lot with 1,200 m. Longer candidates are skipped unless the destination matches the tentative reserved lot or required context is missing. This is a per-leg rule. A [1,680.59 m reserved return](docs/test_results.md#confirmed-long-return) completed with the filter active. Chained trips can still lead far from home. A later parking choice can also differ from the early candidate. Combined mode checks final ranking again when the directional link is readable. Manual --limit retains the older range-only experiment. No loader, installation or save conversion is required. Debugger overhead makes this a test tool. See [live evidence and limits](docs/test_results.md#active-bicycle-range-filter).
+
+### Optional local rack fixture
+
+After preparing the registered vehicle draft below, run `.\tools\Build-TestRack.ps1 -GameRoot "D:\SteamLibrary\steamapps\common\SovietRepublic"` with your installation path. The builder reads the owner from that local draft. Keep all generated output private. The synthetic number 1900120120 is local only. Never publish or update a Steam item with it. Stop if this number is already in use locally or in subscriptions.
+
+Copy the complete new `out/1900120120` directory into `media_soviet/workshop_wip`. Load a disposable save and search Workshop buildings for **Test Bicycle Rack**. Connect it to a road near housing. It looks like the six-space small lot. Each instance is identified automatically when considered. No map number is needed. Normal lots accept both models. See [combined tests](docs/test_results.md#combined-parking-and-range).
+
+Pause and detach before loading another save. Restart the helper after loading. With the helper stopped the fixture is ordinary parking. Keep both drafts for dependent saves. To remove the experiment, exit and move only the test draft outside WIP, then use a save from before placement.
 
 ## Build and load locally
 
@@ -56,7 +64,7 @@ The 18 and 25 km/h variants remain available as controls. See the [speed compari
 
 ## Optional live parking diagnostic
 
-[ParkingProbe](tools/ParkingProbe.cpp) observes candidate searches on Windows x64, game 1.2.0.9, Steam build 26953348. Observation is the default. The explicit `--limit`, `--trip-test` and `--rack-test` modes can change selection. See [measurements](docs/test_results.md#live-parking-diagnostic) and [build-specific offsets](docs/technical_analysis.md#local-destination-selection-analysis).
+[ParkingProbe](tools/ParkingProbe.cpp) observes candidate searches on Windows x64, game 1.2.0.9, Steam build 26953348. Observation is the default. The explicit `--combined`, `--limit`, `--trip-test` and `--rack-test` modes can change selection. See [measurements](docs/test_results.md#live-parking-diagnostic) and [build-specific offsets](docs/technical_analysis.md#local-destination-selection-analysis).
 
 Build from the repository root in an x64 Visual Studio Native Tools command prompt with the Windows SDK.
 
