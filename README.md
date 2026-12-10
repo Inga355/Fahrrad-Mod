@@ -8,7 +8,7 @@ Use **Test Bicycle 0 kW 22 km/h** (`test_bicycle_0kw_22`) for development. It us
 
 Build ParkingProbe below. Load a disposable save in Steam and pause. From the repository root run `.\tools\Start-BicycleRange.ps1` in PowerShell, wait for attachment and resume play. The equivalent manual command is `out\ParkingProbe.exe PID 1800 --limit`. The prototype expires after 30 minutes by default. Keep the console open and restart it for another session. Stop early with Ctrl+C and wait for detachment. Stock selection resumes on detach. Trips already chosen can persist.
 
-Only `3853762162/test_bicycle_0kw_22` is registered. Each recognized search compares the stored road length from the current lot with 1,200 m. Longer candidates are skipped unless the destination matches the tentative reserved lot or required context is missing. This is a per-leg rule. A [1,680.59 m reserved return](docs/test_results.md#confirmed-long-return) completed with the filter active. Chained trips can still lead far from home. No loader, installation or save conversion is required. Debugger overhead makes this a test tool. See [live evidence and limits](docs/test_results.md#active-bicycle-range-filter).
+Only `3853762162/test_bicycle_0kw_22` is registered. Each recognized search compares the stored road length from the current lot with 1,200 m. Longer candidates are skipped unless the destination matches the tentative reserved lot or required context is missing. This is a per-leg rule. A [1,680.59 m reserved return](docs/test_results.md#confirmed-long-return) completed with the filter active. Chained trips can still lead far from home. A later parking choice can also differ from the early candidate. The range prototype has no final distance check yet. No loader, installation or save conversion is required. Debugger overhead makes this a test tool. See [live evidence and limits](docs/test_results.md#active-bicycle-range-filter).
 
 ## Build and load locally
 
@@ -56,7 +56,7 @@ The 18 and 25 km/h variants remain available as controls. See the [speed compari
 
 ## Optional live parking diagnostic
 
-[ParkingProbe](tools/ParkingProbe.cpp) observes candidate searches on Windows x64, game 1.2.0.9, Steam build 26953348. Observation is the default. The explicit `--limit` and `--trip-test` modes can change selection. See [measurements](docs/test_results.md#live-parking-diagnostic) and [build-specific offsets](docs/technical_analysis.md#local-destination-selection-analysis).
+[ParkingProbe](tools/ParkingProbe.cpp) observes candidate searches on Windows x64, game 1.2.0.9, Steam build 26953348. Observation is the default. The explicit `--limit`, `--trip-test` and `--rack-test` modes can change selection. See [measurements](docs/test_results.md#live-parking-diagnostic) and [build-specific offsets](docs/technical_analysis.md#local-destination-selection-analysis).
 
 Build from the repository root in an x64 Visual Studio Native Tools command prompt with the Windows SDK.
 
@@ -92,3 +92,14 @@ Use a disposable save and one probe at a time. Replace PID with the running SOVI
 - `out\ParkingProbe.exe PID 1800 --trip-test` starts with unrestricted selection. Once a test bicycle has a recorded route longer than 1,200 m back to its reserved lot from its current lot, the normal bicycle filter activates for the rest of the session. This affects all matching bicycles. Match the same positive bike label across remote lot, active return order and reserved lot. Check the vehicle panel for continuous travel.
 
 See [live experiment results](docs/test_results.md#single-seat-and-return-experiments).
+
+## Bicycle-only parking experiment
+
+Use the same build and disposable-save precautions as above. These two modes run separately from the range experiment. Do not start the range launcher at the same time.
+
+1. Run `out\ParkingProbe.exe PID 600 --rack-audit`. Compare candidate IDs before and after adding one connected empty lot. Check the building in the game. Stop if the ID is ambiguous.
+2. Pause before switching probes. Detach and run `out\ParkingProbe.exe PID 1200 --rack-test LOT_ID` with that positive decimal ID. Resume only after attachment. IDs are local to the current map. Never load a save, demolish or replace the lot while attached.
+3. Offer the registered bicycle and a stock Fiat through a staffed dealer. Keep an ordinary alternative available. Check the selected home, actual arrival and visits from other lots. A skip reports an attempted rejection. The final counters verify redirects. Stock means the game still decides.
+4. Pause before detaching. Future choices revert immediately. Earlier reservations and trips survive. Reload a clean disposable baseline for a fresh comparison.
+
+Only the registered 22 km/h bicycle is eligible for new assignments at the selected lot on the covered paths. Ordinary lots remain available to both. Existing home returns are protected. Manual purchases, transfers and other paths may bypass the experiment. No persistent building marker or custom geometry is installed. See [parking evidence](docs/test_results.md#bicycle-only-parking) and [implementation limits](docs/technical_analysis.md#parking-access).

@@ -233,3 +233,28 @@ The same community guide distinguishes scheduled line service from privately own
 The vehicle and owner panels showed a homebound journey at 22 km/h and later 10 km/h, with the odometer passing 11.2 km. The displayed total travel timer reached 7 h 44 min against 5 h while movement continued. The probe then recorded lot 38 with both reservation match and enforcement active. On 30 July 1980 the vehicle was stationary and empty at roughly 11.6 km and the owner was home. Stored route length and odometer change are different measurements. This confirms movement and return in this case. It does not establish a general timeout exemption or permission for new long outbound trips.
 
 Sites 1, 2 and 3 recorded 575, 5 and 9,270 inspections, zero unresolved contexts and 11, 0 and 106 verified redirects respectively. The probe detached cleanly. The final MSVC x64 build passed the standalone range assertions including both directions of this connection. Both diagnostic modes attached and detached in paused smoke tests. The game remained responsive.
+
+## Bicycle-only parking
+
+Game 1.2.0.9, Steam build 26953348, disposable comparison republic, 10 December 2026. A new small stock lot beside the Přemo dealer was the only new parking ID, 42. The dealer was 31. These numbers must be rediscovered on other maps. Range enforcement was disabled throughout. See [reproduction steps](../README.md#bicycle-only-parking-experiment).
+
+**Practically tested and confirmed.** An initial observation run saw both models consider 42. One registered bicycle was supplied to the dealer. Seven dealer candidate reads resolved, including 42. No redirects occurred. Two further registered bicycles and a Fiat were supplied during the first active run. Both new bicycles received reservation 42 and subsequently matched it as their current lot. The panel showed three bicycle home reservations. The older 18 km/h control was excluded by the exact model rule.
+
+**Failed first design.** Filtering the three early searches and dealer selection produced 43, 1, 840 and 121 verified redirects respectively. Despite these, a later Fiat appeared as incoming and parked at 42 with its home elsewhere. The early searches alone cannot enforce visitor access. Inspection identified a separate final ranking of lots within walking distance of the selected building.
+
+**Transition caveat.** Five educated immigrants were invited to the nearby block because its ten working-age residents already owned vehicles. The simulation continued briefly between probe versions. The last sample before detach had no Fiat home reservation at 42. The first sampled state after reattachment included one. The exact allocation was unobserved. That reservation was intentionally preserved. Pause during future swaps.
+
+**Revised design.** The final ranking replaces the early education breakpoint. A second Fiat was purchased through the same dealer. The probe skipped 42 during home selection. At the original occupancy threshold below 75 percent, the dealer reported no eligible buyer. Temporarily allowing any occupancy led to a sale with reservation 28. The threshold was immediately restored. At final visitor ranking the probe also redirected a nonresident Fiat away from 42 before scoring, through the caller returning to 0x86F116. This confirms rejection of that candidate. It does not identify which alternative the visitor ultimately used.
+
+**Practically tested and confirmed.** The second Fiat subsequently reached ordinary lot 28. At pause on 27 August 1980 the revised run had the following counters. They include repeated searches. No context failures were reported at these checks.
+
+| Check | Inspections | Verified redirects |
+| --- | ---: | ---: |
+| Dealer home selection | 215 | 30 |
+| Early site 1 | 228 | 27 |
+| Final ranking | 57 | 3 |
+| Early site 3 | 3,828 | 544 |
+
+All three final skips involved the Fiat without a reservation at 42. The sampled lists showed no additional visiting Fiat after the revision. The previously reserved Fiat remained eligible. The probe detached normally. Standalone MSVC x64 assertions for parking and range passed. The rebuilt audit, active parking and original limit modes each attached and detached on the paused game.
+
+**Further investigation required.** Demonstrate a visiting bicycle arriving at a rack away from home, exercise the second final caller, and repeat on an empty rack with enforcement active before resuming. Test direct purchases and transfers separately. The experiment demonstrates selective access on observed automatic paths. It does not establish universal exclusion, persistent rack identity or combined distance enforcement.

@@ -1,9 +1,16 @@
-#include "BicycleRange.h"
+#include "ParkingAccess.h"
 #include <cassert>
 #include <limits>
 
 int main()
 {
+    assert(rejectRack("personal_f126", 41, 41, false));
+    assert(rejectRack("3853762162/test_bicycle_0kw", 41, 41, false));
+    assert(!rejectRack(bicycle, 41, 41, false));
+    assert(!rejectRack("personal_f126", 41, 41, true));
+    assert(!rejectRack("personal_f126", 42, 41, false));
+    assert(!rejectRack("", 41, 41, false));
+    assert(!rejectRack("personal_f126", 0, 0, false));
     // The same measured connection is restricted outbound and allowed home.
     assert(outsideBicycleRange(bicycle, 1680.59f, 33, 38));
     assert(!outsideBicycleRange(bicycle, 1680.59f, 38, 38));

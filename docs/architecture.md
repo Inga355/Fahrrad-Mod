@@ -29,3 +29,11 @@ Require an exact executable hash, instruction matches and verified branch destin
 The bounded session is a development tool. Keep the Workshop item independently loadable. Stop the helper to restore ordinary future searches. Earlier decisions may remain in saves. Use the original disposable baseline for a clean comparison. Distribution, automatic startup and longer sessions require separate review.
 
 Keep household transport optional on the same one-seat vehicle. The family experiment observes stock behavior. The trip experiment delays the existing filter until a remote bicycle is observed. Both use bounded in-memory samples and require no save migration.
+
+## Parking access experiment
+
+Keep the access decision in `tools/ParkingAccess.h` independent of debugger offsets. The current allowlist shares the exact bicycle identifier with the range rule. An ordinary lot remains mixed. An existing home return stays eligible to avoid stranding a vehicle. Unknown or invalid context leaves the game in control. A recognized non-bicycle model is excluded from new selection at the experimental lot.
+
+The numeric lot ID is a temporary test selector. For distribution, first verify a stable Workshop building identifier and register that definition alongside vehicle identifiers. Do not infer access from translated names, appearance, lot size or an ID reused across saves. Start with empty racks. Handle old reservations through an explicit migration decision. Without the helper the building behaves like ordinary parking, so avoid compact geometry until fallback behavior is safe.
+
+The experiment reuses four debug slots. A combined implementation must cover early eligibility, dealer assignment and final ranking, including education and no-alternative handling. Check road distance again against the actual candidate at dispatch. Do not invalidate an order after boarding or silently clear existing reservations.

@@ -134,7 +134,7 @@ These are connection lengths. Vehicle odometers can include parking manoeuvres a
 
 | Request | Assessment |
 | --- | --- |
-| Vehicle-specific parking assignment | **Not supported** by the reviewed interface. Parking eligibility by citizen age, education and loyalty is documented. Model-based filters need separate evidence. |
+| Vehicle-specific parking assignment | **Not supported** by the reviewed interface. Parking eligibility by citizen age, education and loyalty is documented. A separate [runtime experiment](#parking-access) filters known selection paths. |
 | Bicycle-only dealers | **Technically suspected** as a stock-based workflow by supplying only bicycles to a standard dealer. Enforced vehicle filtering is **not supported** by the reviewed interface. |
 | Reduced parking dimensions | **Technically suspected** through custom geometry and station placement. Vehicle bounding box, approach clearance and coexistence with ordinary cars require tests. |
 | Animated rider | **Further investigation required.** Horse state animations and driver attachment provide local precedents. Neither establishes a pedal animation linked to road speed. |
@@ -181,3 +181,19 @@ The boarding observation has no school or age filter. The school prerequisite sa
 Trip mode observes the same orders and three candidate sites as the active filter. It reads the reverse connection separately and waits for a remote current lot before enabling enforcement. The test modes sample tracked lots roughly once per second. Labels are local to the session, with at most 64 positive labels. Zero is untracked. A changed type or reservation invalidates the association. Address reuse, missed transitions, resets and stock fallback can confound interpretation. Do not reload during a trace. Output caps can hide later orders. See [observations](test_results.md#single-seat-and-return-experiments).
 
 Family mode also assigns each sampled order a number and follows changes in the owner's provisional building field until the next order, loss of vehicle association or eight reports. It compares linked dependents at each observed entry. A positive wheel marker means the building definition header contains the installed asset stem `co_ferris_wheel`. A missing marker cannot exclude a visit. The installed `media_soviet/buildings_types/co_ferris_wheel.ini` identifies an attraction with ten jobs and seasonal closure below 7 degrees. Verify operating status in the panel. Presence at a building can include employment.
+
+## Parking access
+
+**Not supported by the reviewed public interface.** On 1.2.0.9, Steam build 26953348, the eight base `media_soviet/buildings_types` definitions declaring `$TYPE_PARKING` are muddy_parking, parking_small, parking_medium, parking_big and four parkingoptimized variants. The six `$VEHICLE_PARKING_PERSONAL` entries in parking_small describe positions and directions. No vehicle allowlist appeared in these definitions. The installed `scripts/SOVIETInstructions.txt` identifies building type 38, personal road parking station type 100 and parking connection ID and distance queries. No documented veto for automatic model selection was found. See also the [official parking overview](https://wiki.hoodedhorse.com/Workers_Resources_Soviet_Republic/Parking). Changing geometry alone has no demonstrated filtering effect.
+
+**Local executable analysis and live evidence.** The following RVAs apply only to the pinned executable. Each redirect resumes at the existing loop increment. Stock eligibility, capacity and ranking continue for remaining candidates. No reservations are deleted.
+
+| Decision | Check and rejection target | Context |
+| --- | --- | --- |
+| Dealer home search | 0x1E2E8E to 0x1E2FD1 | Only return address 0x1E3B73. Saved incoming R14 at frame +0x90 identifies the offered vehicle. R13 is the lot. Validate the current dealer against RDI. The later assignment writes vehicle +0x4F8 at 0x1E3C7E and citizen +0x688 at 0x1E3D3C. |
+| Early destination searches | Existing sites 1 and 3 | Substitute the access predicate for distance in rack mode. Keep ordinary lots and protected home returns available. |
+| Final parking ranking | 0x873576 to 0x87361D | The routine at 0x8734B0 iterates walking links of stride 0xF0. RDX is the lot. Occupancy and a link value enter its score. The caller return address at RSP +0x18 distinguishes 0x86F116 (vehicle through R15) and 0x873D57 (owner at RBP). |
+
+There are four hardware breakpoint slots. In parking mode the second slot covers final ranking instead of early education selection. A household might therefore choose a destination and later lack an eligible lot. The other dealer-search caller is left untouched. Missing context retains stock behavior. The two parking lists at +0xC70 and +0xC88 are sampled roughly once per second after the selected lot is encountered. Current and reserved flags are independent pointer comparisons. Samples may miss transitions. A verified redirect counts a branch change, never a unique prevented trip.
+
+**Further investigation required.** Test both dispatch callers, no valid alternative, direct purchases, transfers, relocation, release of old reservations and reload. Final ranking may also select a longer road connection after an early range check. Recheck the actual directional route there before promising an end-to-end distance cap. Preserve home returns. No combined mode has been validated.
