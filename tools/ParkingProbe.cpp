@@ -1,4 +1,5 @@
-// Standalone x64 observer for the three parking candidate loops in WRSR 1.2.0.9.
+// Standalone x64 parking observer and opt-in bicycle filter for WRSR 1.2.0.9.
+#include "BicycleRange.h"
 #define NOMINMAX
 #include <windows.h>
 #include <wincrypt.h>
@@ -14,12 +15,14 @@
 #pragma comment(lib, "crypt32.lib")
 using Address = unsigned long long;
 static_assert(sizeof(void *) == 8);
-// The fourth breakpoint counts decisions immediately before the second loop.
+// The fourth breakpoint watches education prerequisites or downstream orders.
 Address sites[] = {0x866967, 0x86a0f7, 0x86be77, 0x86a089};
 bool education;
 unsigned ageChecks, ageExits;
 constexpr char expectedHash[] = "3eb4649c01c6a4e01f86ace3bd8135d6359ec3774cf93e17ab69c0f1b65e6d28";
-constexpr char bicycle[] = "3853762162/test_bicycle_0kw_22";
+bool enforce;
+constexpr Address advance[] = {0x866d92, 0x86a453, 0x86c1e0};
+unsigned redirected[3]{};
 HANDLE game;
 Address base;
 volatile LONG stopping;
@@ -72,6 +75,11 @@ Address pointer(Address address)
 
 bool signaturesMatch()
 {
+    // In active mode stop at the game's first JB, after loading the candidate.
+    // Require its existing rejection destination and the loop increment there.
+    const BYTE increments[][5] = {{0xff, 0xc3, 0x89, 0x5d, 0xd0},
+                                  {0x41, 0xff, 0xc2, 0x44, 0x89},
+                                  {0x41, 0xff, 0xc2, 0x44, 0x89}};
     const BYTE instructions[][5] = {{0x4e, 0x8b, 0x6c, 0x10, 0x08},
                                     {0x4e, 0x8b, 0x6c, 0x08, 0x08},
                                     {0x4e, 0x8b, 0x74, 0x08, 0x08},
@@ -80,6 +88,23 @@ bool signaturesMatch()
     for (int i = 0; i < 4; ++i)
     {
         BYTE bytes[6];
+        if (enforce && i == 3)
+        {
+            const BYTE order[] = {0x48, 0x89, 0x54, 0x24, 0x10, 0x55};
+            if (!read(base + sites[i], bytes) || memcmp(bytes, order, sizeof order))
+                return false;
+            continue;
+        }
+        if (enforce && i < 3)
+        {
+            unsigned displacement{};
+            if (!read(base + sites[i], bytes) || bytes[0] != 0x0f || bytes[1] != 0x82 ||
+                !read(base + sites[i] + 2, displacement) || sites[i] + 6 + displacement != advance[i] ||
+                !read(base + advance[i], bytes) || memcmp(bytes, increments[i], 5) ||
+                !read(base + sites[i] - 18, bytes) || memcmp(bytes, instructions[i], 5))
+                return false;
+            continue;
+        }
         bool age = education && i == 0;
         if (!read(base + sites[i], bytes) ||
             memcmp(bytes, age ? ageBranch : instructions[i], age ? sizeof ageBranch : sizeof instructions[i]))
@@ -129,8 +154,25 @@ void household(Address person, int stage, int mode)
            known ? model : (vehicle ? "unknown" : "no-readable-vehicle"));
 }
 
-void observe(int site, const CONTEXT &c)
+void observe(int site, CONTEXT &c)
 {
+    if (enforce && site == 3)
+    {
+        // Observe the downstream destination argument without changing orders.
+        char model[128]{};
+        int from = -1, to = -1, reserved = -1;
+        static unsigned samples[2]{};
+        if (!read(pointer(c.Rcx + 0x1748) + 0x200, model) || !memchr(model, 0, sizeof model))
+            return;
+        bool bike = !strcmp(model, bicycle);
+        if ((!bike && strcmp(model, "personal_f126")) || samples[bike] >= 64 ||
+            !read(pointer(c.Rcx + 0x4f0), from) || !read(c.Rdx, to) ||
+            !read(pointer(c.Rcx + 0x4f8), reserved))
+            return;
+        ++samples[bike];
+        printf("order model=%s from=%d to=%d reserved=%d\n", model, from, to, reserved);
+        return;
+    }
     if (education && site == 0)
     {
         // JAE after comparing 15.0 to age for education tier 1.
@@ -193,14 +235,26 @@ void observe(int site, const CONTEXT &c)
             printf("site=%d unresolved context\n", site + 1);
         return;
     }
-    read(pointer(vehicle + 0x4f8), home);
+    Address reserved = pointer(vehicle + 0x4f8);
+    if (!read(reserved, home))
+        home = -1;
+    bool skip = outsideBicycleRange(model, metres, to, home);
+    // Leave an already taken stock rejection alone. Never change selection on
+    // a register mismatch. Apply the rule even after the output cap is reached.
+    bool redirect = enforce && skip && !(c.EFlags & 1) && reserved != target &&
+                    (site == 2 ? c.R14 : c.R13) == target;
+    if (redirect)
+        c.Rip = base + advance[site];
     // Limit both memory and output even when citizens repeatedly retry a lot.
     static std::set<std::tuple<int, std::string, int, int, int, float>> seen;
     if (seen.size() >= 256 || !seen.emplace(site, model, from, to, home, metres).second)
         return;
     const char *decision = strcmp(model, bicycle)
                                ? "other-model"
-                               : (to == home ? "possible-return" : (metres > 1200 ? "over" : "within"));
+                               : (home < 0 || to < 0 ? "unknown" : to == home ? "possible-return"
+                                  : skip ? "over" : "within");
+    if (enforce)
+        printf("action=%s ", redirect ? "request-skip" : "stock");
     printf("site=%d model=%s from=%d to=%d possible_home=%d metres=%.2f distance_check=%s\n", site + 1, model,
            from, to, home, metres, decision);
 }
@@ -280,12 +334,22 @@ DWORD exception(const DEBUG_EVENT &event, bool &initialBreak, bool draining)
             continue;
         if (!draining)
             observe(i, c);
-        // Resume at the original instruction once without re-triggering it.
-        c.EFlags |= 0x10000;
+        bool moved = c.Rip != base + sites[i];
+        if (!moved)
+            c.EFlags |= 0x10000;
         c.Dr6 &= ~(1ULL << i);
         c.ContextFlags = CONTEXT_CONTROL | CONTEXT_DEBUG_REGISTERS;
         if (!SetThreadContext(it->second.handle, &c))
             failed = true;
+        else if (moved)
+        {
+            CONTEXT check{};
+            check.ContextFlags = CONTEXT_CONTROL;
+            if (!GetThreadContext(it->second.handle, &check) || check.Rip != c.Rip)
+                failed = true;
+            else if (++redirected[i] == 1)
+                printf("site=%d first verified redirect to stock advance\n", i + 1);
+        }
         return DBG_CONTINUE;
     }
     return DBG_EXCEPTION_NOT_HANDLED;
@@ -304,11 +368,18 @@ DWORD positiveNumber(const wchar_t *text)
 int wmain(int argc, wchar_t **argv)
 {
     education = argc == 4 && !wcscmp(argv[3], L"--education");
+    enforce = argc == 4 && !wcscmp(argv[3], L"--limit");
+    if (enforce)
+    {
+        for (int i = 0; i < 3; ++i)
+            sites[i] += 18;
+        sites[3] = 0x6afac0;
+    }
     if (education)
         sites[0] = 0x869d31;
-    if (argc != 3 && !education)
+    if (argc != 3 && !education && !enforce)
     {
-        puts("Usage: ParkingProbe.exe SOVIET64_PID seconds (1..1800) [--education]. Ctrl+C stops early.");
+        puts("Usage: ParkingProbe.exe SOVIET64_PID seconds (1..1800) [--education|--limit]. Ctrl+C stops early.");
         return 2;
     }
     DWORD pid = positiveNumber(argv[1]);
@@ -350,6 +421,8 @@ int wmain(int argc, wchar_t **argv)
         DebugActiveProcessStop(pid);
         return 1;
     }
+    if (enforce)
+        puts("ACTIVE bicycle filter requested (1200 m). Check attachment and final counters.");
     bool initialBreak = true, draining = false, exited = false;
     ULONGLONG deadline = GetTickCount64() + seconds * 1000ULL;
     for (;;)
@@ -430,12 +503,13 @@ int wmain(int argc, wchar_t **argv)
     for (auto &[id, t] : threads)
         CloseHandle(t.handle);
     CloseHandle(game);
-    printf("site=2 prerequisite passed=%u skipped=%u linked_vehicle_checks=%u\n", gatePassed, gateSkipped,
-           linkedVehicleChecks);
+    if (!enforce)
+        printf("site=2 prerequisite passed=%u skipped=%u linked_vehicle_checks=%u\n", gatePassed, gateSkipped,
+               linkedVehicleChecks);
     if (education)
         printf("tier=1 checks=%u early_exits=%u (site 1 disabled)\n", ageChecks, ageExits);
     for (int i = education ? 1 : 0; i < 3; ++i)
-        printf("site=%d hits=%u unresolved=%u\n", i + 1, hits[i], invalid[i]);
+        printf("site=%d hits=%u unresolved=%u verified_redirects=%u\n", i + 1, hits[i], invalid[i], redirected[i]);
     puts(failed ? "Probe error. Check attachment and cleanup." : (exited ? "Game exited." : "Detached."));
     return failed ? 1 : 0;
 }

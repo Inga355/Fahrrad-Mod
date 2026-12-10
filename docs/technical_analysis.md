@@ -153,3 +153,21 @@ These are connection lengths. Vehicle odometers can include parking manoeuvres a
 **Technically suspected.** Site 2 may serve education trips involving another household member. Local disassembly shows age and education checks, a caller near `0x86870D` iterating linked records and another near `0x873CC4` supplying mode −2. The prerequisite at `0x86A089` admits a nonnegative signed low ECX or −2. Mode −1 skips the search. Passing still requires suitable context. The fourth breakpoint counts these observations and independently samples the linked vehicle pointer. A failed pointer read also counts as absent. The subsequent [education test](test_results.md#live-education-parking-search) verified the site 2 candidate layout with a stock Fiat. All three observed loops expose model and road distance. Only sites 1 and 3 have live bicycle evidence. The full set of trip purposes remains open.
 
 **Further investigation required.** Correlate destination commitment and return purpose with visible trips before redirecting any branch. The pointer at vehicle offset `+0x4F8` is provisional. No external loader is required for observation. Debugger overhead makes these runs unsuitable for timing benchmarks.
+
+### Active range prototype
+
+**Implemented for Steam build 26953348 only.** In limit mode, each breakpoint moves 18 bytes past the observed candidate load to the first conditional rejection. The game has already loaded the target into R13 (sites 1 and 2) or R14 (site 3). Verify it against the connection entry. Leave an existing rejection untouched. Otherwise, when the policy rejects a candidate, resume at the stock increment and read back the suspended thread's instruction pointer. Apply this before diagnostic deduplication.
+
+| Site | Conditional branch RVA | Stock advance RVA |
+| --- | --- | --- |
+| 1 | 0x866979 | 0x866D92 |
+| 2 | 0x86A109 | 0x86A453 |
+| 3 | 0x86BE89 | 0x86C1E0 |
+
+The fourth breakpoint observes vehicle and building arguments at 0x6AFAC0, capped at 64 readable samples each for the bicycle and Fiat. Local code at 0x86F24E loads vehicle +0x4F8 as a destination before calling this routine at 0x86F271 and adding a reservation. This supports protecting that lot. It does not prove all return paths use it. Order arguments alone cannot establish arrival. See the [active tests](test_results.md#active-bicycle-range-filter).
+
+### Children
+
+**Documented, untested with bicycles.** The [citizen guide](https://wiki.hoodedhorse.com/Workers_Resources_Soviet_Republic/Units) distinguishes nearby kindergarten care from school attendance. The observed education routine rejects age at or below six before its parking loop. Kindergarten access needs separate investigation. The Fiat search establishes that a linked adult vehicle can enter education selection. Passenger boarding on the one-person bicycle remains unknown. Compare a qualified household with the same school and a Fiat control. Record passengers, school arrival and parent destination separately before considering a child-seat variant.
+
+**Technically suspected.** At 0x86EFB6–0x86F013 a citizen with a destination and no personal vehicle can follow the linked person's vehicle pointer. When its current lot matches, the code appends the citizen to a vehicle list at +0x4A8 and records the vehicle at citizen +0x60. This is consistent with boarding. No seat-count check is visible in that short block. Earlier eligibility checks or later processing may still enforce capacity. Keep the one-person definition unchanged until a live test establishes the behavior.

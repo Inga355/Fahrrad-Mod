@@ -1,0 +1,18 @@
+#include "BicycleRange.h"
+#include <cassert>
+#include <limits>
+
+int main()
+{
+    assert(outsideBicycleRange(bicycle, 1668.93f, 25, 28));
+    assert(outsideBicycleRange(bicycle, std::nextafter(1200.f, 1201.f), 25, 28));
+    assert(!outsideBicycleRange(bicycle, 1200.f, 25, 28));
+    assert(!outsideBicycleRange(bicycle, 1042.68f, 33, 28));
+    assert(!outsideBicycleRange(bicycle, 1668.93f, 28, 28));
+    assert(!outsideBicycleRange(bicycle, 1668.93f, 25, -1));
+    assert(!outsideBicycleRange(bicycle, 1668.93f, -1, 28));
+    assert(!outsideBicycleRange(bicycle, std::numeric_limits<float>::infinity(), 25, 28));
+    assert(!outsideBicycleRange(bicycle, std::numeric_limits<float>::quiet_NaN(), 25, 28));
+    assert(!outsideBicycleRange("personal_f126", 1668.93f, 25, 28));
+    assert(!outsideBicycleRange("3853762162/test_bicycle_0kw", 1668.93f, 25, 28));
+}

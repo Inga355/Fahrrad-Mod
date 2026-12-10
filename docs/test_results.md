@@ -183,3 +183,17 @@ Run ParkingProbe with `--education` while residents make autonomous decisions. L
 The prerequisite passed once and skipped 42 times. Seven checks had a readable linked vehicle. Site 3 resolved 1,752 entries, including the 22 km/h bicycle on both sides of the threshold. Site 1 was disabled. The observer detached normally.
 
 **Further investigation required.** These are candidate reads during education search. They establish neither final selection nor passenger boarding. Profile matching uses no unique IDs. A bicycle at site 2, actual rejection, fallback choice and unconditional return remain unverified.
+
+### Active bicycle range filter
+
+**Practically tested and confirmed.** On 10 December 2026, the optional Windows helper ran in the existing test republic on 1.2.0.9, Steam build 26953348. The first active run started on 8 May 1980. It verified the suspended instruction pointer at the game's next-candidate branch target once at site 1 and eight times at site 3. There were 103 and 1,821 candidate inspections respectively, with no unresolved reads. Site 2 had no hits in this run. Repeated inspections are possible. Nine redirects do not imply nine trips.
+
+For the exact 22 km/h bicycle, both sites left 28 to 33 (1,042.68 m) under stock control and skipped 28 to 25 (1,668.93 m). The stock Fiat remained under game control on both links. The older 18 km/h bicycle also retained stock behavior. The first run detached before rebuilding with downstream observation. Selection reverted to stock during that gap.
+
+The second run used Start-BicycleRange.ps1. The Fiat received orders from 28 to 25 despite the distance. Site 2 also processed that Fiat connection unchanged. In a bicycle search from 33 the helper skipped 39 (1,447.26 m) and 38 (1,680.59 m), preserved 28 and subsequently observed a bicycle order to reserved lot 28. The return was 1,042.68 m. The network changed during the experiment. Interpret distances per observation.
+
+**Automated checks.** The standalone C++ test passed with MSVC x64. Cases cover the exact inclusive boundary, the next larger float, measured links, a long reserved return, missing IDs, nonfinite distances, the Fiat and the older bicycle. Invalid mode returned exit code 2.
+
+**Further investigation required.** Confirm a bicycle return above 1,200 m in play, child boarding, the education branch with a bicycle, save/reload and large-city overhead. No claim of complete engine coverage. To reproduce a long return, arrange two consecutive short legs 28 to 33 to 25, then remove other needs and observe an order to 28. Alternatively start from a copy with the bicycle already at 25 and reserved at 28. Verify arrival in the vehicle panel. Repeat with the helper detached. Never overwrite the baseline.
+
+**Final run totals.** At pause on 27 May 1980 the launcher detached cleanly. Sites 1, 2 and 3 recorded 160, 5 and 3,050 inspections respectively, with zero unresolved candidate reads and 1, 0 and 11 verified redirects. The selected model appeared again at lot 28 after the return order. Samples identify the model and lots, without individual tracking. Both runs together verified 21 redirects. A redirect confirms the changed instruction pointer. Other stock checks might independently have rejected the same candidate.

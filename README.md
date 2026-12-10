@@ -2,7 +2,13 @@
 
 Technical proof of concept for Workers & Resources: Soviet Republic. Test Bicycle uses the existing personal road vehicle system and a locally assembled Fiat 126 placeholder. The build was checked against game version 1.2.0.9 (Steam build 26953348). See the [test record](docs/test_results.md) for gameplay validation status.
 
-Use **Test Bicycle 0 kW 22 km/h** (`test_bicycle_0kw_22`) for development. It runs as a standalone Workshop vehicle with stock private trip selection. The proposed bicycle distance limit is still under investigation.
+Use **Test Bicycle 0 kW 22 km/h** (`test_bicycle_0kw_22`) for development. It uses stock trip selection unless the optional Windows range prototype is running.
+
+## Run the experimental 1,200 m limit
+
+Build ParkingProbe below. Load a disposable save in Steam and pause. From the repository root run `.\tools\Start-BicycleRange.ps1` in PowerShell, wait for attachment and resume play. The equivalent manual command is `out\ParkingProbe.exe PID 1800 --limit`. The prototype expires after 30 minutes by default. Keep the console open and restart it for another session. Stop early with Ctrl+C and wait for detachment. Stock selection resumes on detach. Trips already chosen can persist.
+
+Only `3853762162/test_bicycle_0kw_22` is registered. Each recognized search compares the stored road length from the current lot with 1,200 m. Longer candidates are skipped unless the destination matches the tentative reserved lot or required context is missing. This is a per-leg rule. It cannot guarantee a short round trip. No loader, installation or save conversion is required. Debugger overhead makes this a test tool. See [live evidence and limits](docs/test_results.md#active-bicycle-range-filter).
 
 ## Build and load locally
 
@@ -50,7 +56,7 @@ The 18 and 25 km/h variants remain available as controls. See the [speed compari
 
 ## Optional live parking diagnostic
 
-[ParkingProbe](tools/ParkingProbe.cpp) observes candidate searches on Windows x64, game 1.2.0.9, Steam build 26953348. The Workshop vehicle runs independently. The probe never enforces a range limit. See [measurements](docs/test_results.md#live-parking-diagnostic) and [build-specific offsets](docs/technical_analysis.md#local-destination-selection-analysis).
+[ParkingProbe](tools/ParkingProbe.cpp) observes candidate searches on Windows x64, game 1.2.0.9, Steam build 26953348. Observation is the default. Only explicit `--limit` mode changes execution. See [measurements](docs/test_results.md#live-parking-diagnostic) and [build-specific offsets](docs/technical_analysis.md#local-destination-selection-analysis).
 
 Build from the repository root in an x64 Visual Studio Native Tools command prompt with the Windows SDK.
 
@@ -60,6 +66,8 @@ cl /nologo /std:c++17 /EHsc /W4 /O2 /MT /Foout\ParkingProbe.obj /Feout\ParkingPr
 tasklist /FI "IMAGENAME eq SOVIET64.exe"
 out\ParkingProbe.exe PID 300
 ```
+
+Run the standalone policy checks from the same prompt with `cl /nologo /std:c++17 /EHsc /W4 /Foout\RangeTest.obj /Feout\RangeTest.exe tools\BicycleRangeTest.cpp && out\RangeTest.exe`.
 
 Replace PID with the running game's numeric process ID. Load a disposable save first. Use one debugger only. The tool checks the executable hash and live instructions, temporarily sets hardware breakpoints on game threads and resumes execution after each observation. Debugging can stall or disrupt the game. Keep console output flowing. No game code, files or simulation values are patched.
 
