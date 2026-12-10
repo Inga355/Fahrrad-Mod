@@ -67,7 +67,7 @@ Run the simulation during the 1–1800 second window. Stop with Ctrl+C or create
 
 Output is console-only. Up to 256 distinct candidate rows are printed, with aggregate counts including repeats. Only the exact local 22 km/h model receives a trial classification. Treat possible home matches as provisional. An observed candidate may fail later game checks.
 
-Append `--education` to replace site 1 with the education age check while keeping sites 2 and 3 and the prerequisite counter. This mode reports up to 64 linked vehicle samples and counts all tier 1 checks and early exits. Match rounded ages, education and vehicle against the open citizen panels. The probe reads no names. See the [household test](docs/test_results.md#education-age-check).
+Append `--education` to replace site 1 with the education age check while keeping sites 2 and 3 and the prerequisite counter. This mode reports up to 64 linked vehicle samples and counts all tier 1 checks and early exits. Match rounded ages, education and vehicle against the open citizen panels. The probe reads no names. For ages above 6 through 15 with education below 1, it also samples the prerequisite and site 2, capped at 48 rows per stage and vehicle presence category. See the [household test](docs/test_results.md#education-age-check) and [confirmed site 2 observations](docs/test_results.md#live-education-parking-search).
 
 ## Project notes
 

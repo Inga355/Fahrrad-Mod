@@ -108,6 +108,27 @@ Address vehicleAt(int site, Address frame)
     return pointer(person + 0x688);
 }
 
+// Sample both sides of the mode check. Counts describe calls, not unique families.
+void household(Address person, int stage, int mode)
+{
+    static unsigned samples[2][2]{};
+    float age{}, level{}, parentAge{};
+    if (!read(person + 0xd4, age) || !read(person + 0xa8, level) ||
+        !(age > 6 && age <= 15 && level >= 0 && level < 1))
+        return;
+    Address parent = pointer(person + 0xc8);
+    Address vehicle = pointer(parent + 0x688);
+    if (++samples[stage][vehicle != 0] > 48)
+        return;
+    if (!read(parent + 0xd4, parentAge))
+        parentAge = -1;
+    char model[128]{};
+    bool known = vehicle && read(pointer(vehicle + 0x1748) + 0x200, model);
+    printf("school=%s mode=%d age=%.3f level=%.3f linked_age=%.3f model=%.127s\n",
+           stage ? "candidate" : "gate", mode, age, level, parentAge,
+           known ? model : (vehicle ? "unknown" : "no-readable-vehicle"));
+}
+
 void observe(int site, const CONTEXT &c)
 {
     if (education && site == 0)
@@ -134,6 +155,8 @@ void observe(int site, const CONTEXT &c)
     {
         // The game enters the parking search for nonnegative modes or -2.
         int mode = static_cast<int>(c.Rcx);
+        if (education)
+            household(c.Rbx, 0, mode);
         bool allowed = mode >= 0 || mode == -2;
         // A linked person's vehicle is required on the branch into loop 2.
         // Count observations, without retaining any person identifiers.
@@ -146,6 +169,12 @@ void observe(int site, const CONTEXT &c)
         return;
     }
     ++hits[site];
+    if (education && site == 1)
+    {
+        int mode{};
+        if (read(c.Rbp + 0x128, mode))
+            household(pointer(c.Rbp + 0x108), 1, mode);
+    }
     Address offset = site == 0 ? c.R10 : c.R9;
     Address entry = c.Rax + offset;
     Address end = pointer(c.R8 + 0xcc8);

@@ -24,4 +24,4 @@ Validate the candidate loops with a project-owned diagnostic build before enabli
 
 ### Diagnostic boundary
 
-The optional [observer](../tools/ParkingProbe.cpp) runs outside the game and is independent of the Workshop item. It temporarily uses all four x64 hardware breakpoint slots per thread. Keep it separate from any future enforcement mechanism. Debugger stalls and build-specific offsets make continuous use undesirable. Sites 1 and 3 now have live evidence. Site 2 and home identification remain open. No deployment mechanism or permanent patch has been selected.
+The optional [observer](../tools/ParkingProbe.cpp) runs outside the game and is independent of the Workshop item. It temporarily uses all four x64 hardware breakpoint slots per thread. Keep it separate from any future enforcement mechanism. Debugger stalls and build-specific offsets make continuous use undesirable. All three sites expose model and distance live. Site 2 has Fiat evidence during education search. Bicycle participation there and home identification remain open. No deployment mechanism or permanent patch has been selected.

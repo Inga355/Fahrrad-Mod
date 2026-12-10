@@ -4,7 +4,7 @@
 | --- | --- |
 | PoC preparation | Reproducible local package, configuration evidence, and separate-save test protocol. |
 | Private trip validation | Use Test Bicycle 0 kW in a separate save with a stock F 126p control. Confirm dealer allocation, citizen ownership, autonomous shopping and work round trips, ordinary parking at both ends, and persistence after reload. |
-| Bicycle destination limit | Sites 1 and 3 exposed model and distance live on 1.2.0.9. Trigger site 2 and correlate checks with actual choices. Resolve multi-stop return eligibility and deployment of a project-owned extension. Use 1,200 m per automatic road leg and 22 km/h at 0 kW. Verify bicycle filtering, ordinary cars and home returns. |
+| Bicycle destination limit | All three sites exposed model and distance live on 1.2.0.9. Site 2 has Fiat evidence only. Correlate checks with actual choices. Resolve multi-stop return eligibility and deployment of a project-owned extension. Use 1,200 m per automatic road leg and 22 km/h at 0 kW. Verify bicycle filtering, ordinary cars and home returns. |
 | Operating checks | Verify sustained operation with vehicle fuel enabled, check energy accounting, sound and visible exhaust, and test mixed traffic and 1930 availability. |
 | Bicycle parking eligibility | Check whether the installed game can enforce bicycle-only parking using the bicycle and Fiat in a mixed parking test. |
 | Historical vehicles | Confirm the owner workflow, then add original bicycle art, models starting in 1930, appropriate footprints and rider animation if feasible. |

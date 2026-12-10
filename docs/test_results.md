@@ -165,3 +165,21 @@ Local disassembly shows the routine truncates education at RVA `0x869D1A`. For t
 Across all households, 5 of 10 tier 1 checks exited at this branch. The downstream prerequisite skipped all 5 observations, with zero readable linked vehicle pointers. These aggregate counts cannot be paired by household. Site 2 had zero hits. Site 3 had 69 resolved inspections. Site 1 was disabled for this run. Both this run and a paused default-mode smoke test detached successfully. An unknown option returned 2.
 
 **Further investigation required.** For a positive test select a child aged 7–14 with education below 1.00 and a parent driving to work near the remote school. Keep the school outside walking distance from home. This bypasses the observed tier 1 exit. Other prerequisites may still prevent a parking search. No evidence yet establishes whether a single-seat bicycle can enter this loop.
+
+### Live education parking search
+
+**Practically tested and confirmed.** Steam build 26953348, game 1.2.0.9, existing test republic, 10 December 2026. With new families, the second block initially reported 11 children lacking school access and zero car owners. Relaxing dealer eligibility to prefer graduates and allow occupancy below 75% resumed sales. An initial education run recorded 28 skipped prerequisites and no linked vehicles there. In the follow-up through 8 May 1980, four additional Fiats were bought on another lot with graduate preference temporarily relaxed and then restored. The qualifying household already had a Fiat before those purchases.
+
+Run ParkingProbe with `--education` while residents make autonomous decisions. Look for matching age, level, linked age and vehicle across gate and candidate samples. One profile (age 9.739, education 0.205, linked age 27.691, personal_f126) appeared first with mode −1 and then 0. Mode 0 reached site 2. All five entries from lot 28 resolved.
+
+| Candidate ID | Stored road distance (m) | Fiat classification |
+| --- | ---: | --- |
+| 38 | 30.63 | other-model |
+| 31 | 186.74 | other-model |
+| 39 | 449.66 | other-model |
+| 33 | 1042.68 | other-model |
+| 25 | 1668.93 | other-model |
+
+The prerequisite passed once and skipped 42 times. Seven checks had a readable linked vehicle. Site 3 resolved 1,752 entries, including the 22 km/h bicycle on both sides of the threshold. Site 1 was disabled. The observer detached normally.
+
+**Further investigation required.** These are candidate reads during education search. They establish neither final selection nor passenger boarding. Profile matching uses no unique IDs. A bicycle at site 2, actual rejection, fallback choice and unconditional return remain unverified.
