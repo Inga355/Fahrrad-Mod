@@ -12,8 +12,12 @@ Keep any future native extension optional and version-scoped. Require explicit e
 
 ## Private bicycle destination selection
 
-Use the 22 km/h, 0 kW, 20 kg vehicle definition as the proposed starting point. Configure speed in the Workshop vehicle data. Keep the distance policy in a separate extension so that the vehicle can still load as a normal private vehicle when the extension is absent.
+The selected vehicle is `test_bicycle_0kw_22` at 22 km/h, 0 kW and 20 kg. Ship it as standalone Workshop content with stable identifiers. The project requires control over any code enforcing bicycle range, including its loading mechanism. Third-party plugins can inform research. Runtime dependencies on them are excluded.
 
 The proposed default is 1,200 m of routed road distance per automatic leg from the bicycle's current parking lot. Identify bicycle definitions by stable Workshop item and vehicle identifiers. At candidate selection, reuse the engine's parking connection distance. Skip an over-distance destination and allow the engine to select the next eligible candidate or continue with its normal alternative transport logic. Preserve homebound trips, existing parking reservations and ordinary car selection. Apply the rule while considering a trip, before reserving the destination or starting the journey.
 
 The game stores shared parking connections in the save. Keep those connections intact and keep the policy stateless. The selection hook and the availability of the required inputs at that hook still need verification on 1.2.0.9. A native implementation depends on finding that point and verifying compatibility for the exact executable. [Upstream parking connection analysis](https://github.com/MaxLegend/TesmioLoader/blob/master/docs/12-walking.md)
+
+The installed scripting reference exposes building positions through `Building.vPosition`. Horizontal coordinates allow a straight-line estimate if route distance is unavailable at selection. A river crossing or one-way detour can make a short straight-line trip exceed the road budget. Both metrics require a way to reject a candidate before commitment.
+
+First trace where the game reads parking connections during private trip selection. If a safe vehicle-specific filter exists, assess a separately distributed, project-maintained extension with an explicit opt-in and build checks. Stock routing is the fallback when the extension is disabled. Code executing inside the game can still crash that session. Keep saves independent of the extension so users can restart with the standalone vehicle. Agree on native deployment before implementation.
