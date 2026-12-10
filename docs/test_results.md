@@ -69,6 +69,12 @@ Reloading **Bicycle Zero Power** restored the parked 0 kW vehicle with the same 
 
 **Further investigation required.** The instrument panel shows electric-style gauges. Its readings alone cannot establish the underlying propulsion mode, resource accounting or operation without an electrical supply under other conditions. A dealer allocation to a citizen, recurring private trips, travel on grades, sound and exhaust checks, and longer runs are pending.
 
+## Private trip distance test
+
+**Further investigation required.** Fork the local test save. Use a standard dealer to assign a stock F 126p and a Test Bicycle 0 kW to eligible citizens. Verify ownership and provide the same home parking and destination conditions for both vehicles. Test one staffed or accessible destination at a time, with an available space in its parking lot, short walking links, and no competing transit or directly walkable equivalent. Use road lengths clearly below 1.5 km, between 1.5 km and 2.5 km, and above 2.5 km. Suggested distances are 1.2 km, 1.8 km, 2.3 km, and 2.7 km. Verify the road length in both directions. Use work and shopping as separate cases.
+
+Record whether each citizen selects the destination, whether they depart, and where they park. Repeat across multiple shifts or shopping cycles before treating an absence of trips as a limit. Repeat with a personal horse if Early Start is available. If a custom limit is later implemented, repeat just below and above 1.5 km and add a multi-stop case to test the chosen reference point.
+
 ## Reproducible game test
 
 Follow the [local packaging instructions](../README.md#build-and-load-locally). Start a new sandbox republic with fuel and vehicle availability enabled, realistic mode off for quick construction, and enough rubles and dollars for controls. Select 1930 with Early Start when available. Use a later start to exercise behavior if the 1930 start is unavailable, and record the date check as pending. Disable unrelated Workshop items where possible. Record game version, settings, WIP ID and the script variant. Save as `Soviet Bicycles PoC - Baseline`.
