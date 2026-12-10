@@ -215,3 +215,21 @@ Game 1.2.0.9, Steam build 26953348, disposable comparison republic, 10 December 
 **Further investigation required.** The short control establishes the observation sequence. The first long attempt cannot distinguish timeout, missed observation and other stock behavior. The revised trip experiment waits for a remote current lot before enabling the filter. Measure the reverse road link independently, match the same vehicle and verify travel in the game to rule out a reset.
 
 **Practically tested and confirmed, order only.** In the next session bicycle 6 was observed at lot 33 with reserved lot 38. The reverse route measured 1,680.59 m. The filter activated, left the reserved candidate under stock control at site 3 and observed the matching return order with the owner aboard. The session recorded 19 verified redirects at site 3. Observation ended before arrival. Labels cannot be matched across sessions.
+
+#### School and Ferris wheel follow-up
+
+**Practically tested and confirmed.** The Inkershta Ferris wheel was operating with eight workers and four visitors on 1 July 1980. A 38-year-old owner matching the observed education level and linked 13-year-old profile drove alone to the adjacent parking lot. The vehicle panel showed one worker, zero students and capacity one. The citizen panel identified the wooden school as the work destination. Another rider at the same lot was shopping. Neither observation establishes a family outing. No shared ride to the wheel was verified.
+
+**Documented, but not tested as a general rule.** The [official citizen guide](https://wiki.hoodedhorse.com/Workers_Resources_Soviet_Republic/Units) describes children staying home after basic schooling, with university possible for teenagers. The [community personal car guide](https://steamcommunity.com/sharedfiles/filedetails/?id=2840936507) reports occasional school lifts by car. This is secondary evidence and does not establish support on this build or on a one-seat vehicle.
+
+**Further investigation required.** No controlled paired visit by a parent and child to the wheel was identified. Independent child leisure trips appear unlikely. The observations cannot isolate a seat limit or rule out school lifts. Keep both outside the required feature set. No model swap or passenger override is planned.
+
+The same community guide distinguishes scheduled line service from privately owned trips. It reports school lifts as an exception when a parent's shift coincides with the child's school period and suitable parking is available. It describes no shared leisure trips. In the final live trip session, all 158 Fiat orders and 11 bicycle orders sampled exactly one readable rider, the owner aboard. These are repeated order snapshots, not unique trips or a continuous boarding census. The final building-marker extension was smoke-tested while paused. No positive wheel marker was validated in live play.
+
+#### Confirmed long return
+
+**Practically tested and confirmed.** In the repeat session on build 26953348, bicycle 1 received an unrestricted outbound order from reserved lot 38 to lot 33. The test activated the 1,200 m rule at 33. The game panel showed the owner shopping and the bicycle stationary at roughly 10.0 km. The same label received a return order to 38 with enforcement active. The stored reverse connection measured 1,680.59 m.
+
+The vehicle and owner panels showed a homebound journey at 22 km/h and later 10 km/h, with the odometer passing 11.2 km. The displayed total travel timer reached 7 h 44 min against 5 h while movement continued. The probe then recorded lot 38 with both reservation match and enforcement active. On 30 July 1980 the vehicle was stationary and empty at roughly 11.6 km and the owner was home. Stored route length and odometer change are different measurements. This confirms movement and return in this case. It does not establish a general timeout exemption or permission for new long outbound trips.
+
+Sites 1, 2 and 3 recorded 575, 5 and 9,270 inspections, zero unresolved contexts and 11, 0 and 106 verified redirects respectively. The probe detached cleanly. The final MSVC x64 build passed the standalone range assertions including both directions of this connection. Both diagnostic modes attached and detached in paused smoke tests. The game remained responsive.

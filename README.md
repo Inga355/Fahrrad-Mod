@@ -8,7 +8,7 @@ Use **Test Bicycle 0 kW 22 km/h** (`test_bicycle_0kw_22`) for development. It us
 
 Build ParkingProbe below. Load a disposable save in Steam and pause. From the repository root run `.\tools\Start-BicycleRange.ps1` in PowerShell, wait for attachment and resume play. The equivalent manual command is `out\ParkingProbe.exe PID 1800 --limit`. The prototype expires after 30 minutes by default. Keep the console open and restart it for another session. Stop early with Ctrl+C and wait for detachment. Stock selection resumes on detach. Trips already chosen can persist.
 
-Only `3853762162/test_bicycle_0kw_22` is registered. Each recognized search compares the stored road length from the current lot with 1,200 m. Longer candidates are skipped unless the destination matches the tentative reserved lot or required context is missing. This is a per-leg rule. It cannot guarantee a short round trip. No loader, installation or save conversion is required. Debugger overhead makes this a test tool. See [live evidence and limits](docs/test_results.md#active-bicycle-range-filter).
+Only `3853762162/test_bicycle_0kw_22` is registered. Each recognized search compares the stored road length from the current lot with 1,200 m. Longer candidates are skipped unless the destination matches the tentative reserved lot or required context is missing. This is a per-leg rule. A [1,680.59 m reserved return](docs/test_results.md#confirmed-long-return) completed with the filter active. Chained trips can still lead far from home. No loader, installation or save conversion is required. Debugger overhead makes this a test tool. See [live evidence and limits](docs/test_results.md#active-bicycle-range-filter).
 
 ## Build and load locally
 
