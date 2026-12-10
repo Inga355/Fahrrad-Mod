@@ -6,7 +6,7 @@ $exe = Join-Path $PSScriptRoot '..\out\ParkingProbe.exe'
 if (!(Test-Path -LiteralPath $exe)) { throw 'Build ParkingProbe first. See README.md.' }
 Push-Location (Join-Path $PSScriptRoot '..')
 try {
-    & $exe $games[0].Id $Seconds --limit
+    & $exe $games[0].Id $Seconds --combined
     if ($LASTEXITCODE -ne 0) { throw "Filter stopped with exit code $LASTEXITCODE." }
 } finally {
     Pop-Location

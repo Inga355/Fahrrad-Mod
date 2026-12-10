@@ -4,13 +4,24 @@
 
 int main()
 {
-    assert(rejectRack("personal_f126", 41, 41, false));
-    assert(rejectRack("3853762162/test_bicycle_0kw", 41, 41, false));
-    assert(!rejectRack(bicycle, 41, 41, false));
-    assert(!rejectRack("personal_f126", 41, 41, true));
-    assert(!rejectRack("personal_f126", 42, 41, false));
-    assert(!rejectRack("", 41, 41, false));
-    assert(!rejectRack("personal_f126", 0, 0, false));
+    assert(registeredRack("1900120120/soviet_bicycle_rack"));
+    assert(!registeredRack("parking_small"));
+    assert(!registeredRack("1900120120/soviet_bicycle_rack_extra"));
+    assert(!registeredRack("1900120121/soviet_bicycle_rack"));
+    assert(!registeredRack(""));
+    assert(rejectParking("personal_f126", true, false));
+    assert(rejectParking("3853762162/test_bicycle_0kw", true, false));
+    assert(!rejectParking(bicycle, true, false));
+    assert(!rejectParking("personal_f126", true, true));
+    assert(!rejectParking("personal_f126", false, false, 1800));
+    assert(!rejectParking("", true, false));
+    for (bool rack : {false, true})
+    {
+        assert(!rejectParking(bicycle, rack, false, 1200));
+        assert(rejectParking(bicycle, rack, false, std::nextafter(1200.f, 1201.f)));
+        assert(!rejectParking(bicycle, rack, true, 1800));
+        assert(!rejectParking(bicycle, rack, false, -1));
+    }
     // The same measured connection is restricted outbound and allowed home.
     assert(outsideBicycleRange(bicycle, 1680.59f, 33, 38));
     assert(!outsideBicycleRange(bicycle, 1680.59f, 38, 38));

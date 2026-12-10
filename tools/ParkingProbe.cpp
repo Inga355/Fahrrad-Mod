@@ -22,7 +22,7 @@ unsigned ageChecks, ageExits;
 constexpr char expectedHash[] = "3eb4649c01c6a4e01f86ace3bd8135d6359ec3774cf93e17ab69c0f1b65e6d28";
 bool enforce;
 bool tripTest, waitingForRemoteLot, familyTest;
-bool rackMode;
+bool rackMode, combined;
 int rackId;
 constexpr Address homeSite = 0x1e2e8e, homeNext = 0x1e2fd1;
 constexpr Address finalSite = 0x873576, finalNext = 0x87361d;
@@ -428,7 +428,25 @@ void boarding(Address person)
            model, age, level, pointer(parent + 0x60) == vehicle, destination);
 }
 
-Address rackLot;
+std::map<Address, std::string> rackStates;
+bool isRack(Address lot, int id)
+{
+    if (!combined && rackId) return id == rackId;
+    char name[128]{};
+    if (!read(pointer(lot + 0x318), name) || !memchr(name, 0, sizeof name)) return false;
+    bool match = registeredRack(name);
+    static std::set<std::pair<int, std::string>> seen;
+    if (seen.size() < 128 && seen.emplace(id, name).second)
+        printf("lot=%d definition=%s registered=%d\n", id, name, match);
+    return combined && match;
+}
+
+bool candidateRack(Address lot, int id)
+{
+    bool rack = isRack(lot, id);
+    if (rack && rackStates.size() < 64) rackStates.try_emplace(lot);
+    return rack;
+}
 struct SaleWatch
 {
     Address type, initialHome, initialLot;
@@ -443,11 +461,11 @@ bool parking(Address lot, int &id)
 
 // Inspect the two lists counted by the stock home search. Report observations
 // separately from candidate decisions. A reservation alone need not mean arrival.
+void sampleOneRack(Address rackLot, std::string &last, unsigned &reports);
 void sampleRack()
 {
     static ULONGLONG next;
     static unsigned reports;
-    static std::string last;
     if (GetTickCount64() < next)
         return;
     next = GetTickCount64() + 1000;
@@ -477,10 +495,16 @@ void sampleRack()
         }
         ++it;
     }
-    if (!rackLot || reports >= 128)
+    if (reports >= 128)
         return;
+    for (auto &[lot, state] : rackStates)
+        sampleOneRack(lot, state, reports);
+}
+
+void sampleOneRack(Address rackLot, std::string &last, unsigned &reports)
+{
     int id{};
-    if (!parking(rackLot, id) || id != rackId)
+    if (!parking(rackLot, id) || !isRack(rackLot, id) || reports >= 128)
         return;
     std::string state;
     for (Address offset : {0xc70, 0xc88})
@@ -529,10 +553,9 @@ void homeCandidate(CONTEXT &c)
         if (++invalid[3] <= 3) puts("dealer unresolved context");
         return;
     }
-    if (id == rackId) rackLot = c.R13;
     if (sales.size() < 64)
         sales.emplace(v, SaleWatch{pointer(v + 0x1748), pointer(v + 0x4f8), c.Rdi, false});
-    bool skip = rejectRack(model, id, rackId, false);
+    bool skip = rejectParking(model, candidateRack(c.R13, id), false);
     if (skip) c.Rip = base + homeNext;
     static std::set<std::tuple<int, int, std::string>> seen;
     if (seen.size() < 128 && seen.emplace(source, id, model).second)
@@ -557,14 +580,18 @@ void finalCandidate(CONTEXT &c)
         if (++invalid[1] <= 3) puts("final parking unresolved context");
         return;
     }
-    if (id == rackId) rackLot = c.Rdx;
+    bool rack = candidateRack(c.Rdx, id);
     Address home = pointer(v + 0x4f8);
-    bool skip = rejectRack(model, id, rackId, home == c.Rdx);
+    int homeId{};
+    bool known = parking(home, homeId);
+    float metres = combined && !strcmp(model, bicycle) && known
+        ? route(pointer(v + 0x4f0), c.Rdx) : -1;
+    bool skip = (!combined || known) && rejectParking(model, rack, home == c.Rdx, metres);
     if (skip) c.Rip = base + finalNext;
-    static unsigned samples;
-    if ((id == rackId || !rackId) && ++samples <= 128)
-        printf("final caller=%llx model=%s lot=%d reserved_match=%d action=%s\n",
-               caller, model, id, home == c.Rdx, skip ? "skip" : "stock");
+    static std::set<std::tuple<Address, std::string, int, int, float, bool>> seen;
+    if (seen.size() < 256 && seen.emplace(caller, model, id, homeId, metres, skip).second)
+        printf("final caller=%llx model=%s lot=%d reserved_match=%d metres=%.2f action=%s\n",
+               caller, model, id, home == c.Rdx, metres, skip ? "skip" : "stock");
 }
 
 void observe(int site, CONTEXT &c)
@@ -679,8 +706,9 @@ void observe(int site, CONTEXT &c)
     {
         int id{};
         if (!parking(target, id)) return;
-        if (id == rackId) rackLot = target;
-        skip = rejectRack(model, id, rackId, target == reserved);
+        bool rack = candidateRack(target, id);
+        skip = (!combined || home > 0) &&
+               rejectParking(model, rack, target == reserved, combined ? metres : -1);
     }
     // Leave an already taken stock rejection alone. Never change selection on
     // a register mismatch. Apply the rule even after the output cap is reached.
@@ -694,8 +722,8 @@ void observe(int site, CONTEXT &c)
         return;
     if (rackMode)
     {
-        printf("site=%d model=%s from=%d to=%d reserved=%d action=%s\n", site + 1, model,
-               from, to, home, redirect ? "skip" : "stock");
+        printf("site=%d model=%s from=%d to=%d reserved=%d metres=%.2f action=%s\n", site + 1, model,
+               from, to, home, metres, redirect ? "skip" : "stock");
         return;
     }
     const char *decision = strcmp(model, bicycle)
@@ -816,7 +844,8 @@ DWORD positiveNumber(const wchar_t *text)
 
 int wmain(int argc, wchar_t **argv)
 {
-    rackMode = (argc == 4 && !wcscmp(argv[3], L"--rack-audit")) ||
+    combined = argc == 4 && !wcscmp(argv[3], L"--combined");
+    rackMode = combined || (argc == 4 && !wcscmp(argv[3], L"--rack-audit")) ||
                (argc == 5 && !wcscmp(argv[3], L"--rack-test"));
     if (rackMode && argc == 5)
     {
@@ -847,7 +876,7 @@ int wmain(int argc, wchar_t **argv)
         sites[0] = 0x869d31;
     if (argc != 3 && !education && !enforce && !familyTest)
     {
-        puts("Usage: ParkingProbe.exe SOVIET64_PID seconds (1..1800) [--education|--limit|--trip-test|--family-test|--rack-audit|--rack-test LOT_ID].");
+        puts("Usage: ParkingProbe.exe SOVIET64_PID seconds (1..1800) [--education|--limit|--combined|--trip-test|--family-test|--rack-audit|--rack-test LOT_ID].");
         return 2;
     }
     DWORD pid = positiveNumber(argv[1]);
@@ -889,7 +918,9 @@ int wmain(int argc, wchar_t **argv)
         DebugActiveProcessStop(pid);
         return 1;
     }
-    if (rackMode)
+    if (combined)
+        puts("Combined rack and 1200 m bicycle filter. Detach before reloading.");
+    else if (rackMode)
         printf("Parking experiment, lot=%d (0 observes only). Range off. Do not reload or rebuild the lot.\n", rackId);
     else if (tripTest)
         puts("Trip test starts with stock selection until a bicycle is observed over 1200 m from its reserved lot.");
