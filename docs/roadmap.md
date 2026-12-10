@@ -3,10 +3,11 @@
 | Milestone | Exit condition |
 | --- | --- |
 | PoC preparation | Reproducible local package, configuration evidence, and separate-save test protocol. |
-| Base game validation | Confirm import, allocation, independent trips, parking, save/reload and mixed traffic. Establish 1930 availability and distinguish engine sound, visible exhaust and any measured emissions. |
-| Fuel decision | Run the controlled fuel experiments in order. Decide with the owner whether any remaining limitation justifies a native dependency. |
+| Private trip validation | Use Test Bicycle 0 kW in a separate save with a stock F 126p control. Confirm dealer allocation, citizen ownership, autonomous shopping and work round trips, ordinary parking at both ends, and persistence after reload. |
+| Distance and operating checks | Compare automatic trips against the ordinary private-car limit. Verify sustained operation with vehicle fuel enabled, check energy accounting, sound and visible exhaust, and test mixed traffic and 1930 availability. |
+| Bicycle parking eligibility | Check whether the installed game can enforce bicycle-only parking using the bicycle and Fiat in a mixed parking test. |
 | Historical vehicles | Confirm the owner workflow, then add original bicycle art, models starting in 1930, appropriate footprints and rider animation if feasible. |
-| Shops, stands and production | Confirm distribution and custom parking geometry. Validate bicycle production and trade using existing vehicle systems before custom production mechanics. |
+| Shops, stands and production | Validate custom parking geometry and bicycle production and trade using existing vehicle systems before custom mechanics. |
 | Rubber economy | Validate import/export, storage and production inputs. Prototype coal-based Buna first, then Russian dandelions and alternate recipes if supported. |
 | Cycleways | Establish safe junction and routing behavior with viable updates and save migration before introducing a separate road network. |
 
