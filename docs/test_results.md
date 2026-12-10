@@ -67,7 +67,17 @@ The depot catalog listed **Test Bicycle 0 kW** as available from 1930 onward. Af
 
 Reloading **Bicycle Zero Power** restored the parked 0 kW vehicle with the same odometer reading and gauges.
 
-**Further investigation required.** The instrument panel shows electric-style gauges. Its readings alone cannot establish the underlying propulsion mode, resource accounting or operation without an electrical supply under other conditions. A dealer allocation to a citizen, recurring private trips, travel on grades, sound and exhaust checks, and longer runs are pending.
+**Further investigation required.** The instrument panel shows electric-style gauges. Its readings alone cannot establish the underlying propulsion mode, resource accounting or operation without an electrical supply under other conditions. Recurring private trips, travel on grades, sound and exhaust checks, and longer runs are pending.
+
+## Dealer allocation and private trips
+
+**Practically tested and confirmed.** In version 1.2.0.9 (Steam build 26953348), the owner set up a stock car dealer, a residential block and a medium parking lot in Přemo, plus a staffed and stocked small shopping centre with a small parking lot in Inkershta. With Workshop objects enabled, the dealer catalog accepted a fresh Test Bicycle 0 kW into its sale inventory. On 12 February 1980 in-game, the dealer automatically assigned it to a Přemo resident. The vehicle and citizen panels both showed ownership. The occupied vehicle drove from the dealer toward the residential parking lot with an assigned home reservation, and its instrument panel showed 500 V and 0 kW.
+
+The resident subsequently set out on an automatic shopping trip from the home lot. The citizen panel named the Inkershta shopping centre as the destination and the small parking lot as the next stop. The occupied bicycle reached an indicated 18 km/h on a straight section. The separate local **Bicycle Shopping** save captures the outbound trip in progress on 15 February 1980.
+
+The last observed moving sample showed 11 km/h at an odometer reading of about 1.77 km, including the initial dealer trip. The citizen panel showed 3 h 52 min of a 4 h vehicle timer and 4 h 10 min of total travel. The next sample showed the resident at home and the bicycle parked in the reserved slot, with food and clothing still at 0% satisfaction. The shopping trip did not pass. Arrival at the shop parking lot and the return transition were not observed.
+
+**Technically suspected.** The 4 h vehicle timer is consistent with the unsuccessful trip. The owner observed slow cornering and acceleration. A short repeat on a mostly straight road should test the shopping workflow with more travel-time margin. Keep the 0 kW and 18 km/h settings and place the destination lot approximately 600–800 m by road from the home lot, with the shop outside direct walking range. Time acceleration and cornering separately under matched occupancy, road geometry and conditions. [Citizens wiki](https://wiki.hoodedhorse.com/Workers_Resources_Soviet_Republic/Units)
 
 ## Private trip distance test
 
