@@ -6,8 +6,19 @@
 | --- | --- | --- |
 | Install identification | Steam manifest build 26953348 and existing game log v1.2.0.9 | Practically tested and confirmed |
 | Local build | Builder generated the seven expected payload files from the installed Fiat 126 and the project script | Practically tested and confirmed |
-| Workshop packaging | The game created and listed a private Test Bicycle WIP entry. The local payload and its registration directive were verified on disk. Catalog discovery is still a separate check. | Practically tested and confirmed |
-| Gameplay | The game main menu was reached via Steam. A fresh 1980 republic was started with Buildings + Vehicles energy management, which explicitly enables fuel consumption. The game confirmed creation of the local save `Bicycle Fuel Test`, and its files were verified on disk. The save is an empty baseline. Depot placement attempts were rejected with an infrastructure error, so vehicle catalog presence, purchase, and fuel measurements remain unverified. | Further investigation required |
+| Workshop packaging | The game created and listed a private Test Bicycle WIP entry. The local payload and its registration directive were verified on disk. The registered vehicle appeared in the ruble road depot catalog and was purchased. | Practically tested and confirmed |
+| Test save | The game confirmed creation of the local baseline Bicycle Fuel Test and the separate post-drive save Bicycle Fuel Result. The latter preserves the test roads, depots and both vehicles. Reload is pending. | Practically tested and confirmed |
+
+## First in-game fuel comparison
+
+**Practically tested and confirmed.** On game version 1.2.0.9, the 1980 test republic used Buildings + Vehicles energy management. The owner built a connected road depot network in Inkershta. Both vehicles were purchased at the same ruble depot, left empty, and sent on the same depot-to-depot transfer using the depot's change-workplace command. Fuel and odometer readings came from the vehicle panels at rest. The result was saved locally as **Bicycle Fuel Result** on 6 January 1980 in-game.
+
+| Vehicle | Initial fuel | Final fuel | Fuel decrease | Displayed distance |
+| --- | ---: | ---: | ---: | ---: |
+| Test Bicycle | 17.68 L | 13.76 L | 3.92 L | 0.22 km |
+| Stock F 126p | 17.68 L | 16.37 L | 1.31 L | 0.23 km |
+
+Test Bicycle's catalog displayed 1930 onward and 18 km/h. The vehicle panel showed 0.02 t, 17 kW and capacity one. The stock F 126p showed 0.58 t, 17 kW, 95 km/h and capacity four. Both reached the destination depot. The prototype consumed about three times as much fuel on this short transfer. The route and rounded odometers characterize this run only. The test did not isolate the cause of the difference. A depot transfer confirms road movement and consumption. Citizen-owned trips, refueling behavior, the 1930 start, and reload remain pending.
 
 ## Reproducible game test
 
@@ -15,7 +26,7 @@ Follow the [local packaging instructions](../README.md#build-and-load-locally). 
 
 Build a staffed dealer and a residential lot with eligible residents. Use separate parking lots within walking distance of residences, a staffed workplace, and a stocked store. Design the settlement so the remote workplace and store are outside walking coverage of the residences but the parking lots are connected by a short road, ideally 0.6 to 1.5 km. Avoid alternative transit on the test route. Include a straight passing section and an intersection with a side road. Provide an operating fuel station for the positive control. Use a second sandbox save dated 1972 or later for the Fiat control if era restrictions prevent both vehicles from coexisting in the 1930 trial.
 
-Each case below awaits a local gameplay run. Record pass, fail or blocked with a screenshot or observed value and the save name.
+Record pass, fail or blocked with a screenshot or observed value and the save name. The first depot transfer above covers catalog purchase and fuel consumption on a short road trip. Run the remaining cases separately.
 
 | Case | Action and acceptance evidence |
 | --- | --- |
