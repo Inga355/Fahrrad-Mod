@@ -23,14 +23,15 @@ Technical proof of concept for Workers & Resources: Soviet Republic. Test Bicycl
 
 ## Build the fuel test variants
 
-Run `.\tools\Build-FuelVariants.ps1` after building `out/test_bicycle`. Copy the two new folders from `out` next to the baseline in the local WIP item. Add both registrations once before `$END` in `workshopconfig.ini`.
+Run `.\tools\Build-FuelVariants.ps1` after building `out/test_bicycle`. To add the zero-power variant to an existing setup, run `.\tools\Build-FuelVariants.ps1 -Include ZeroPower`. Copy the generated folders from `out` next to the baseline in the local WIP item. Add each corresponding registration once before `$END` in `workshopconfig.ini`.
 
 ```ini
 $OBJECT_VEHICLE test_bicycle_no_consumption_entry
 $OBJECT_VEHICLE test_bicycle_1kw
+$OBJECT_VEHICLE test_bicycle_0kw
 ```
 
-Reload the test republic and search for **Test Bicycle No Consumption Entry** and **Test Bicycle 1 kW** in the vehicle catalog. The first variant omits `$MOVEMENT_CONSPUMPTION`. The second retains that entry and sets `$MOVEMENT_POWER_KW` to `1`.
+Reload the test republic and search for **Test Bicycle No Consumption Entry**, **Test Bicycle 1 kW**, or **Test Bicycle 0 kW** in the vehicle catalog. The first variant omits `$MOVEMENT_CONSPUMPTION`. The other two retain that entry and set `$MOVEMENT_POWER_KW` to their respective values.
 
 ## Project notes
 

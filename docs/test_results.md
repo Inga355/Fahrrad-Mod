@@ -59,6 +59,16 @@ Reducing the configured power by a factor of 17 reduced the initial fuel volume 
 
 Omitting the entry left consumption in the same range as the baseline. The 1 kW variant used roughly one seventeenth as many litres, while both variants used about 9% of the fuel they had at departure. The results are from one transfer with sequential departures and different initial fill levels. They do not measure maximum range or isolate the effect of moving time.
 
+## Zero-power road vehicle
+
+**Practically tested and confirmed.** In version 1.2.0.9 (Steam build 26953348), with Buildings + Vehicles energy management, the local WIP item loaded `test_bicycle_0kw`. The definition changes only the display name and `$MOVEMENT_POWER_KW` from 17 to 0. It retains `$SKILL_PERSONAL 1`, `$MOVEMENT_CONSPUMPTION 0` and the configured maximum of 18 km/h.
+
+The depot catalog listed **Test Bicycle 0 kW** as available from 1930 onward. After purchase in the separate local **Bicycle Zero Power** save, the instrument panel showed 500 V and 0 kW where the positive-power variant had a fuel gauge. The vehicle started from rest and reached an indicated 14 km/h at 0.30 km. It completed the transfer from the eastern depot to the southwest depot on ordinary roads, with approximately 0.45 km on the odometer. On the return trip it reached an indicated 17 km/h and completed the round trip with approximately 0.9 km on the odometer. No station destination or refueling icon was observed during the sampled drives. The result was saved locally on 9 February 1980 in-game.
+
+Reloading **Bicycle Zero Power** restored the parked 0 kW vehicle with the same odometer reading and gauges.
+
+**Further investigation required.** The instrument panel shows electric-style gauges. Its readings alone cannot establish the underlying propulsion mode, resource accounting or operation without an electrical supply under other conditions. A dealer allocation to a citizen, recurring private trips, travel on grades, sound and exhaust checks, and longer runs are pending.
+
 ## Reproducible game test
 
 Follow the [local packaging instructions](../README.md#build-and-load-locally). Start a new sandbox republic with fuel and vehicle availability enabled, realistic mode off for quick construction, and enough rubles and dollars for controls. Select 1930 with Early Start when available. Use a later start to exercise behavior if the 1930 start is unavailable, and record the date check as pending. Disable unrelated Workshop items where possible. Record game version, settings, WIP ID and the script variant. Save as `Soviet Bicycles PoC - Baseline`.

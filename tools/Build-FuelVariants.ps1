@@ -1,5 +1,8 @@
 [CmdletBinding()]
-param()
+param(
+    [ValidateSet('NoConsumptionEntry', 'LowPower', 'ZeroPower')]
+    [string[]]$Include = @('NoConsumptionEntry', 'LowPower', 'ZeroPower')
+)
 
 $ErrorActionPreference = 'Stop'
 $output = Join-Path (Split-Path -Parent $PSScriptRoot) 'out'
@@ -7,18 +10,27 @@ $baseline = Join-Path $output 'test_bicycle'
 $definition = Get-Content -LiteralPath (Join-Path $baseline 'script.ini') -Raw
 $variants = @(
     @{
+        Id = 'NoConsumptionEntry'
         Folder = 'test_bicycle_no_consumption_entry'
         Name = 'Test Bicycle No Consumption Entry'
         Pattern = '(?m)^\$MOVEMENT_CONSPUMPTION 0\r?\n'
         Replacement = ''
     }
     @{
+        Id = 'LowPower'
         Folder = 'test_bicycle_1kw'
         Name = 'Test Bicycle 1 kW'
         Pattern = '(?m)^\$MOVEMENT_POWER_KW 17(?=\r?$)'
         Replacement = '$MOVEMENT_POWER_KW 1'
     }
-)
+    @{
+        Id = 'ZeroPower'
+        Folder = 'test_bicycle_0kw'
+        Name = 'Test Bicycle 0 kW'
+        Pattern = '(?m)^\$MOVEMENT_POWER_KW 17(?=\r?$)'
+        Replacement = '$MOVEMENT_POWER_KW 0'
+    }
+) | Where-Object { $_.Id -in $Include }
 
 foreach ($variant in $variants) {
     $target = Join-Path $output $variant.Folder
