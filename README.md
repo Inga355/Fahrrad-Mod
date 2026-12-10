@@ -33,6 +33,17 @@ $OBJECT_VEHICLE test_bicycle_0kw
 
 Reload the test republic and search for **Test Bicycle No Consumption Entry**, **Test Bicycle 1 kW**, or **Test Bicycle 0 kW** in the vehicle catalog. The first variant omits `$MOVEMENT_CONSPUMPTION`. The other two retain that entry and set `$MOVEMENT_POWER_KW` to their respective values.
 
+## Build the speed test variants
+
+Run `.\tools\Build-FuelVariants.ps1 -Include ZeroPower22,ZeroPower25` after building `out/test_bicycle`. Copy the two generated folders into the local WIP item and register them once before `$END`.
+
+```ini
+$OBJECT_VEHICLE test_bicycle_0kw_22
+$OBJECT_VEHICLE test_bicycle_0kw_25
+```
+
+Reload and compare **Test Bicycle 0 kW 22 km/h**, **Test Bicycle 0 kW 25 km/h**, and the existing 18 km/h **Test Bicycle 0 kW** on the same road. The higher limits are diagnostic variants. See the [speed test protocol](docs/test_results.md#zero-power-speed-comparison).
+
 ## Project notes
 
 - [Technical analysis](docs/technical_analysis.md)
