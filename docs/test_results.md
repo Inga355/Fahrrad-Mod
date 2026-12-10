@@ -24,7 +24,13 @@ Test Bicycle's catalog displayed 1930 onward and 18 km/h. The vehicle panel show
 
 **Practically tested and confirmed.** Starting from Bicycle Fuel Result in 1.2.0.9, Test Bicycle left the depot with 13.76 L and an odometer reading of 0.22 km. During the next depot transfer it reached 18 km/h. A later moving sample showed 17 km/h and 2.44 L, with the depot still listed as the destination. It stopped before completing the transfer with 0.00 L and about 1.04 km on the odometer. The vehicle panel reported that refueling was required and no stations were in range. The live game was paused, and the saved post-drive reference was retained.
 
-**Further investigation required.** This run verifies fuel depletion and the stop condition. The route had no reachable station, so the first station search, reservation threshold, and the behavior of a vehicle held at full capacity remain unverified.
+**Further investigation required.** This run verifies fuel depletion and the stop condition without a reachable station. The exact station search or reservation threshold remains unverified.
+
+## Refueling with a reachable station
+
+**Practically tested and confirmed.** The owner added a road-connected, powered, stocked station on a spur in the Inkershta test republic. The station panel showed 14.00 t of fuel and 227 V before the visit. At normal simulation speed, Test Bicycle drove at 17 km/h with 0.00 L displayed and a refueling icon. Clicking the icon opened Inkershta Gas Station 2. At departure from the station on 27 January 1980, the vehicle panel showed 88.38 L and a depot destination. The next moving sample showed 85.48 L and the same depot destination.
+
+This confirms station routing from an indicated empty tank, successful refueling, and resumption of the depot trip in this setup. The exact point at which the station was selected preceded this observation. A stock Fiat station visit, a controlled high-fuel approach to the same spur, and sustained full-tank behavior remain pending.
 
 ## Reproducible game test
 
