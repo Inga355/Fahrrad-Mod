@@ -197,3 +197,21 @@ The second run used Start-BicycleRange.ps1. The Fiat received orders from 28 to 
 **Further investigation required.** Confirm a bicycle return above 1,200 m in play, child boarding, the education branch with a bicycle, save/reload and large-city overhead. No claim of complete engine coverage. To reproduce a long return, arrange two consecutive short legs 28 to 33 to 25, then remove other needs and observe an order to 28. Alternatively start from a copy with the bicycle already at 25 and reserved at 28. Verify arrival in the vehicle panel. Repeat with the helper detached. Never overwrite the baseline.
 
 **Final run totals.** At pause on 27 May 1980 the launcher detached cleanly. Sites 1, 2 and 3 recorded 160, 5 and 3,050 inspections respectively, with zero unresolved candidate reads and 1, 0 and 11 verified redirects. The selected model appeared again at lot 28 after the return order. Samples identify the model and lots, without individual tracking. Both runs together verified 21 redirects. A redirect confirms the changed instruction pointer. Other stock checks might independently have rejected the same candidate.
+
+### Single-seat and return experiments
+
+Game 1.2.0.9, Steam build 26953348, disposable comparison republic, 10 December 2026. Six additional single-seat 22 km/h bicycles were purchased on lot 38. Graduate eligibility was temporarily relaxed and restored. The vehicle panel showed capacity one. No passenger rules were changed.
+
+#### Children
+
+**Practically tested and confirmed.** With stock selection, three initial bicycle orders had one observed adult each. Five site 2 candidate reads involved a Fiat profile. No shared ride was established. In a subsequent unrestricted order from 38 to 25, the bicycle owner was aboard and a linked 13-year-old with education 0.248 was absent. The owner confirmed a staffed school next to parking.
+
+**Further investigation required.** An unaccompanied trip does not identify its purpose or prove a capacity rejection. Compare a parent on a Fiat with one on a bicycle. Check simultaneous occupancy, then the actual activity of both citizens at a staffed leisure facility. Repeat separately for school and kindergarten. A shared parking destination or a later education increase alone is insufficient. Leave child transport optional and use the same bicycle for all households.
+
+#### Return to reserved parking
+
+**Practically tested and confirmed.** In an initial experiment the filter started after a long outbound order. One tracked bicycle went from 28 to 33, received an active return order over 1,042.68 m and reappeared at reserved lot 28. A different bicycle received a 1,680.59 m outbound order from 38 to 33. No corresponding remote arrival or return order was captured. The run recorded 39 and 536 verified redirects at sites 1 and 3. It detached normally.
+
+**Further investigation required.** The short control establishes the observation sequence. The first long attempt cannot distinguish timeout, missed observation and other stock behavior. The revised trip experiment waits for a remote current lot before enabling the filter. Measure the reverse road link independently, match the same vehicle and verify travel in the game to rule out a reset.
+
+**Practically tested and confirmed, order only.** In the next session bicycle 6 was observed at lot 33 with reserved lot 38. The reverse route measured 1,680.59 m. The filter activated, left the reserved candidate under stock control at site 3 and observed the matching return order with the owner aboard. The session recorded 19 verified redirects at site 3. Observation ended before arrival. Labels cannot be matched across sessions.

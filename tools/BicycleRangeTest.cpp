@@ -4,6 +4,9 @@
 
 int main()
 {
+    // The same measured connection is restricted outbound and allowed home.
+    assert(outsideBicycleRange(bicycle, 1680.59f, 33, 38));
+    assert(!outsideBicycleRange(bicycle, 1680.59f, 38, 38));
     assert(outsideBicycleRange(bicycle, 1668.93f, 25, 28));
     assert(outsideBicycleRange(bicycle, std::nextafter(1200.f, 1201.f), 25, 28));
     assert(!outsideBicycleRange(bicycle, 1200.f, 25, 28));

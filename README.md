@@ -56,7 +56,7 @@ The 18 and 25 km/h variants remain available as controls. See the [speed compari
 
 ## Optional live parking diagnostic
 
-[ParkingProbe](tools/ParkingProbe.cpp) observes candidate searches on Windows x64, game 1.2.0.9, Steam build 26953348. Observation is the default. Only explicit `--limit` mode changes execution. See [measurements](docs/test_results.md#live-parking-diagnostic) and [build-specific offsets](docs/technical_analysis.md#local-destination-selection-analysis).
+[ParkingProbe](tools/ParkingProbe.cpp) observes candidate searches on Windows x64, game 1.2.0.9, Steam build 26953348. Observation is the default. The explicit `--limit` and `--trip-test` modes can change selection. See [measurements](docs/test_results.md#live-parking-diagnostic) and [build-specific offsets](docs/technical_analysis.md#local-destination-selection-analysis).
 
 Build from the repository root in an x64 Visual Studio Native Tools command prompt with the Windows SDK.
 
@@ -83,3 +83,12 @@ Append `--education` to replace site 1 with the education age check while keepin
 - [Test results and reproducible game tests](docs/test_results.md)
 - [Architecture](docs/architecture.md)
 - [Roadmap](docs/roadmap.md)
+
+### Optional live experiments
+
+Use a disposable save and one probe at a time. Replace PID with the running SOVIET64 process ID. Stop with Ctrl+C and wait for Detached. A file named ParkingProbe.stop in the working directory also requests shutdown. Remove it before the next run.
+
+- `out\ParkingProbe.exe PID 1800 --family-test` observes stock selection, linked riders and order occupants on the test bicycle and Fiat. Check the citizen panels for the actual activity. A parking search alone cannot distinguish school, shopping and leisure.
+- `out\ParkingProbe.exe PID 1800 --trip-test` starts with unrestricted selection. Once a test bicycle has a recorded route longer than 1,200 m back to its reserved lot from its current lot, the normal bicycle filter activates for the rest of the session. This affects all matching bicycles. Match the same positive bike label across remote lot, active return order and reserved lot. Check the vehicle panel for continuous travel.
+
+See [live experiment results](docs/test_results.md#single-seat-and-return-experiments).

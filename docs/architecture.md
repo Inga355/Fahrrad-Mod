@@ -27,3 +27,5 @@ The project-owned ParkingProbe defaults to observation. The explicit --limit mod
 Require an exact executable hash, instruction matches and verified branch destinations. Revalidate each game update separately. Leave unrecognized models, unreadable records and the provisional reserved destination under game control. The cap applies to each candidate from the current lot. It does not prevent a chain of short legs or modify existing orders. A return may exceed the cap. See [live tests](test_results.md#active-bicycle-range-filter).
 
 The bounded session is a development tool. Keep the Workshop item independently loadable. Stop the helper to restore ordinary future searches. Earlier decisions may remain in saves. Use the original disposable baseline for a clean comparison. Distribution, automatic startup and longer sessions require separate review.
+
+Keep household transport optional on the same one-seat vehicle. The family experiment observes stock behavior. The trip experiment delays the existing filter until a remote bicycle is observed. Both use bounded in-memory samples and require no save migration.

@@ -13,3 +13,5 @@
 | Cycleways | Establish safe junction and routing behavior with viable updates and save migration before introducing a separate road network. |
 
 Each milestone should record the game build, what ran in-game, any migration needs, and what the owner accepted before release.
+
+Shared leisure rides are optional. Check stock boarding separately from education decisions. Keep a single bicycle definition even when household composition changes.

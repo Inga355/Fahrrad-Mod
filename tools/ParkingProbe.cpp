@@ -21,6 +21,7 @@ bool education;
 unsigned ageChecks, ageExits;
 constexpr char expectedHash[] = "3eb4649c01c6a4e01f86ace3bd8135d6359ec3774cf93e17ab69c0f1b65e6d28";
 bool enforce;
+bool tripTest, waitingForRemoteLot, familyTest;
 constexpr Address advance[] = {0x866d92, 0x86a453, 0x86c1e0};
 unsigned redirected[3]{};
 HANDLE game;
@@ -88,7 +89,14 @@ bool signaturesMatch()
     for (int i = 0; i < 4; ++i)
     {
         BYTE bytes[6];
-        if (enforce && i == 3)
+        if (familyTest && i == 0)
+        {
+            const BYTE afterBoarding[] = {0x48, 0x8b, 0x8f, 0x88, 0x06, 0x00};
+            if (!read(base + sites[i], bytes) || memcmp(bytes, afterBoarding, sizeof bytes))
+                return false;
+            continue;
+        }
+        if ((enforce && i == 3) || (familyTest && i == 2))
         {
             const BYTE order[] = {0x48, 0x89, 0x54, 0x24, 0x10, 0x55};
             if (!read(base + sites[i], bytes) || memcmp(bytes, order, sizeof order))
@@ -136,27 +144,274 @@ Address vehicleAt(int site, Address frame)
 // Sample both sides of the mode check. Counts describe calls, not unique families.
 void household(Address person, int stage, int mode)
 {
-    static unsigned samples[2][2]{};
+    static unsigned samples[2][3]{};
     float age{}, level{}, parentAge{};
     if (!read(person + 0xd4, age) || !read(person + 0xa8, level) ||
         !(age > 6 && age <= 15 && level >= 0 && level < 1))
         return;
     Address parent = pointer(person + 0xc8);
     Address vehicle = pointer(parent + 0x688);
-    if (++samples[stage][vehicle != 0] > 48)
-        return;
     if (!read(parent + 0xd4, parentAge))
         parentAge = -1;
     char model[128]{};
     bool known = vehicle && read(pointer(vehicle + 0x1748) + 0x200, model);
+    unsigned group = known && !strncmp(model, bicycle, sizeof model) ? 2 : unsigned(vehicle != 0);
+    if (++samples[stage][group] > 48)
+        return;
     printf("school=%s mode=%d age=%.3f level=%.3f linked_age=%.3f model=%.127s\n",
            stage ? "candidate" : "gate", mode, age, level, parentAge,
            known ? model : (vehicle ? "unknown" : "no-readable-vehicle"));
 }
 
+// Session-local labels correlate orders and subsequent lot changes. Only track
+// the registered bicycle, and discard records on identity or reservation changes.
+struct Watch
+{
+    unsigned label;
+    Address type, reserved, lot;
+};
+std::map<Address, Watch> watched;
+unsigned nextLabel;
+struct ChildWatch
+{
+    Address parent, vehicle;
+    float initialLevel;
+    bool aboard;
+    Address building;
+    unsigned reports;
+};
+std::map<Address, ChildWatch> children;
+
+// Follow the owner even when no child boarded. Compare observed building IDs
+// with the citizen panel before attributing a trip to a particular attraction.
+struct Visit
+{
+    Address vehicle, building;
+    unsigned order, reports;
+};
+std::map<Address, Visit> visits;
+
+// Positive evidence only. A missing inline asset name is inconclusive.
+bool wheelMarker(Address building)
+{
+    char header[0x368]{};
+    constexpr char asset[] = "co_ferris_wheel";
+    if (!read(pointer(building + 0x318), header))
+        return false;
+    for (size_t i = 0; i + sizeof(asset) <= sizeof header; ++i)
+        if (!memcmp(header + i, asset, sizeof asset - 1) &&
+            (header[i + sizeof asset - 1] == 0 || header[i + sizeof asset - 1] == '.'))
+            return true;
+    return false;
+}
+
+void sampleVisits()
+{
+    for (auto it = visits.begin(); it != visits.end();)
+    {
+        Address owner = it->first;
+        auto &w = it->second;
+        if (pointer(owner + 0x688) != w.vehicle || w.reports >= 8)
+        {
+            it = visits.erase(it);
+            continue;
+        }
+        Address building = pointer(owner + 0x58);
+        if (building && building != w.building)
+        {
+            int id{}, type{};
+            if (read(building, id) && read(pointer(building + 0x318) + 0x368, type))
+            {
+                printf("visit order=%u building=%d type=%d aboard=%d wheel_marker=%d\n", w.order, id, type,
+                       pointer(owner + 0x60) == w.vehicle, wheelMarker(building));
+                for (int i = 0; i < 3; ++i)
+                {
+                    Address child = pointer(owner + 0xb0 + i * sizeof(Address));
+                    float age{};
+                    if (pointer(child + 0xc8) == owner && read(child + 0xd4, age))
+                        printf("visit dependent order=%u age=%.3f same_building=%d\n",
+                               w.order, age, pointer(child + 0x58) == building);
+                }
+                ++w.reports;
+            }
+        }
+        w.building = building;
+        ++it;
+    }
+}
+
+void sampleChildren()
+{
+    for (auto it = children.begin(); it != children.end();)
+    {
+        Address child = it->first;
+        auto &w = it->second;
+        float level{};
+        if (pointer(child + 0xc8) != w.parent || pointer(w.parent + 0x688) != w.vehicle ||
+            !read(child + 0xa8, level))
+        {
+            it = children.erase(it);
+            continue;
+        }
+        bool aboard = pointer(child + 0x60) == w.vehicle;
+        Address building = pointer(child + 0x58);
+        if (w.aboard != aboard || building != w.building || level > w.initialLevel)
+        {
+            char model[128]{};
+            int buildingType = -1;
+            read(pointer(w.vehicle + 0x1748) + 0x200, model);
+            read(pointer(building + 0x318) + 0x368, buildingType);
+            printf("child follow-up model=%.127s aboard=%d building_type=%d same_building=%d initial=%.5f level=%.5f\n",
+                   model, aboard, buildingType, building && building == pointer(w.parent + 0x58), w.initialLevel, level);
+            w.aboard = aboard;
+            w.building = building;
+            ++w.reports;
+        }
+        if (level > w.initialLevel || w.reports >= 8)
+            it = children.erase(it);
+        else
+            ++it;
+    }
+}
+
+float route(Address from, Address to)
+{
+    Address first = pointer(from + 0xcc0), end = pointer(from + 0xcc8);
+    if (!first || end < first || end - first > 4096 * 0x78 || (end - first) % 0x78)
+        return -1;
+    for (Address p = first; p < end; p += 0x78)
+    {
+        float distance{};
+        if (pointer(p + 8) == to && read(p + 0x70, distance) && std::isfinite(distance))
+            return distance;
+    }
+    return -1;
+}
+
+unsigned track(Address v, Address lot, Address home)
+{
+    auto it = watched.find(v);
+    Address type = pointer(v + 0x1748);
+    if (it != watched.end())
+    {
+        if (it->second.type == type && it->second.reserved == home)
+            return it->second.label;
+        watched.erase(it);
+    }
+    if (!home || nextLabel >= 64)
+        return 0;
+    watched.emplace(v, Watch{++nextLabel, type, home, lot});
+    return nextLabel;
+}
+
+void activateAway(unsigned label, Address lot, Address home)
+{
+    if (!tripTest || !waitingForRemoteLot || !lot || !home || lot == home)
+        return;
+    float metres = route(lot, home);
+    int from{}, to{};
+    if (metres > 1200 && read(lot, from) && read(home, to))
+    {
+        waitingForRemoteLot = false;
+        printf("Range enabled bike=%u at remote lot=%d reserved=%d return_metres=%.2f\n", label, from, to, metres);
+    }
+}
+
+void sampleLots()
+{
+    static ULONGLONG next;
+    if (GetTickCount64() < next)
+        return;
+    next = GetTickCount64() + 1000;
+    if (familyTest)
+    {
+        sampleChildren();
+        sampleVisits();
+    }
+    static unsigned changes;
+    for (auto it = watched.begin(); it != watched.end();)
+    {
+        Address v = it->first;
+        auto &w = it->second;
+        if (pointer(v + 0x1748) != w.type || pointer(v + 0x4f8) != w.reserved)
+        {
+            it = watched.erase(it);
+            continue;
+        }
+        Address lot = pointer(v + 0x4f0);
+        activateAway(w.label, lot, w.reserved);
+        int id{};
+        if (lot != w.lot && read(lot, id))
+        {
+            w.lot = lot;
+            if (++changes <= 256)
+                printf("bike=%u current_lot=%d reserved_match=%d active=%d\n",
+                       w.label, id, lot == w.reserved, enforce && !waitingForRemoteLot);
+        }
+        ++it;
+    }
+}
+
+void tripOrder(Address v, Address target, bool bike)
+{
+    Address lot = pointer(v + 0x4f0), home = pointer(v + 0x4f8);
+    unsigned label = bike ? track(v, lot, home) : 0;
+    float distance = route(lot, target), reverse = route(target, lot);
+    static unsigned order;
+    printf("trip bike=%u active=%d metres=%.2f reverse=%.2f order=%u\n", label, enforce && !waitingForRemoteLot,
+           distance, reverse, ++order);
+    Address first = pointer(v + 0x4a8), end = pointer(v + 0x4b0);
+    if (!first || end < first || end - first > 16 * sizeof(Address) || (end - first) % sizeof(Address))
+        return;
+    for (Address p = first; p < end; p += sizeof(Address))
+    {
+        Address rider = pointer(p), parent = pointer(rider + 0xc8);
+        float age{}, level{};
+        if (pointer(rider + 0x688) == v)
+        {
+            if (familyTest)
+                visits[rider] = Visit{v, pointer(rider + 0x58), order, 0};
+            for (int i = 0; i < 3; ++i)
+            {
+                Address child = pointer(rider + 0xb0 + i * sizeof(Address));
+                if (pointer(child + 0xc8) == rider && read(child + 0xd4, age) && read(child + 0xa8, level))
+                    printf("dependent age=%.3f level=%.3f aboard=%d\n", age, level, pointer(child + 0x60) == v);
+            }
+        }
+        if (read(rider + 0xd4, age) && read(rider + 0xa8, level))
+            printf("rider age=%.2f level=%.3f aboard=%d owner=%d linked_owner=%d\n", age, level,
+                   pointer(rider + 0x60) == v, pointer(rider + 0x688) == v, pointer(parent + 0x688) == v);
+    }
+}
+
+void boarding(Address person)
+{
+    Address parent = pointer(person + 0xc8);
+    Address vehicle = pointer(person + 0x60);
+    if (!vehicle || pointer(parent + 0x688) != vehicle)
+        return;
+    char model[128]{};
+    float age{}, level{};
+    int destination = -1;
+    static unsigned samples;
+    if (samples >= 128 || !read(pointer(vehicle + 0x1748) + 0x200, model) ||
+        !read(person + 0xd4, age) || !read(person + 0xa8, level))
+        return;
+    read(pointer(pointer(person + 0x690) + 0x318) + 0x368, destination);
+    ++samples;
+    children[person] = ChildWatch{parent, vehicle, level, true, 0, 0};
+    printf("linked rider model=%.127s age=%.3f level=%.3f parent_aboard=%d destination_type=%d\n",
+           model, age, level, pointer(parent + 0x60) == vehicle, destination);
+}
+
 void observe(int site, CONTEXT &c)
 {
-    if (enforce && site == 3)
+    if (familyTest && site == 0)
+    {
+        boarding(c.Rdi);
+        return;
+    }
+    if ((enforce && site == 3) || (familyTest && site == 2))
     {
         // Observe the downstream destination argument without changing orders.
         char model[128]{};
@@ -165,12 +420,18 @@ void observe(int site, CONTEXT &c)
         if (!read(pointer(c.Rcx + 0x1748) + 0x200, model) || !memchr(model, 0, sizeof model))
             return;
         bool bike = !strcmp(model, bicycle);
-        if ((!bike && strcmp(model, "personal_f126")) || samples[bike] >= 64 ||
+        if ((!bike && strcmp(model, "personal_f126")) ||
             !read(pointer(c.Rcx + 0x4f0), from) || !read(c.Rdx, to) ||
             !read(pointer(c.Rcx + 0x4f8), reserved))
             return;
+        if (tripTest && bike)
+            track(c.Rcx, pointer(c.Rcx + 0x4f0), pointer(c.Rcx + 0x4f8));
+        if (samples[bike] >= 256)
+            return;
         ++samples[bike];
         printf("order model=%s from=%d to=%d reserved=%d\n", model, from, to, reserved);
+        if (tripTest || familyTest)
+            tripOrder(c.Rcx, c.Rdx, bike);
         return;
     }
     if (education && site == 0)
@@ -197,7 +458,7 @@ void observe(int site, CONTEXT &c)
     {
         // The game enters the parking search for nonnegative modes or -2.
         int mode = static_cast<int>(c.Rcx);
-        if (education)
+        if (education || familyTest)
             household(c.Rbx, 0, mode);
         bool allowed = mode >= 0 || mode == -2;
         // A linked person's vehicle is required on the branch into loop 2.
@@ -211,7 +472,7 @@ void observe(int site, CONTEXT &c)
         return;
     }
     ++hits[site];
-    if (education && site == 1)
+    if ((education || tripTest || familyTest) && site == 1)
     {
         int mode{};
         if (read(c.Rbp + 0x128, mode))
@@ -238,16 +499,18 @@ void observe(int site, CONTEXT &c)
     Address reserved = pointer(vehicle + 0x4f8);
     if (!read(reserved, home))
         home = -1;
+    if (tripTest && !strcmp(model, bicycle))
+        activateAway(track(vehicle, c.R8, reserved), c.R8, reserved);
     bool skip = outsideBicycleRange(model, metres, to, home);
     // Leave an already taken stock rejection alone. Never change selection on
     // a register mismatch. Apply the rule even after the output cap is reached.
-    bool redirect = enforce && skip && !(c.EFlags & 1) && reserved != target &&
+    bool redirect = enforce && !waitingForRemoteLot && skip && !(c.EFlags & 1) && reserved != target &&
                     (site == 2 ? c.R14 : c.R13) == target;
     if (redirect)
         c.Rip = base + advance[site];
     // Limit both memory and output even when citizens repeatedly retry a lot.
-    static std::set<std::tuple<int, std::string, int, int, int, float>> seen;
-    if (seen.size() >= 256 || !seen.emplace(site, model, from, to, home, metres).second)
+    static std::set<std::tuple<int, std::string, int, int, int, float, bool>> seen;
+    if (seen.size() >= 256 || !seen.emplace(site, model, from, to, home, metres, redirect).second)
         return;
     const char *decision = strcmp(model, bicycle)
                                ? "other-model"
@@ -368,7 +631,15 @@ DWORD positiveNumber(const wchar_t *text)
 int wmain(int argc, wchar_t **argv)
 {
     education = argc == 4 && !wcscmp(argv[3], L"--education");
-    enforce = argc == 4 && !wcscmp(argv[3], L"--limit");
+    tripTest = argc == 4 && !wcscmp(argv[3], L"--trip-test");
+    familyTest = argc == 4 && !wcscmp(argv[3], L"--family-test");
+    if (familyTest)
+    {
+        sites[0] = 0x86f017;
+        sites[2] = 0x6afac0;
+    }
+    waitingForRemoteLot = tripTest;
+    enforce = tripTest || (argc == 4 && !wcscmp(argv[3], L"--limit"));
     if (enforce)
     {
         for (int i = 0; i < 3; ++i)
@@ -377,9 +648,9 @@ int wmain(int argc, wchar_t **argv)
     }
     if (education)
         sites[0] = 0x869d31;
-    if (argc != 3 && !education && !enforce)
+    if (argc != 3 && !education && !enforce && !familyTest)
     {
-        puts("Usage: ParkingProbe.exe SOVIET64_PID seconds (1..1800) [--education|--limit]. Ctrl+C stops early.");
+        puts("Usage: ParkingProbe.exe SOVIET64_PID seconds (1..1800) [--education|--limit|--trip-test|--family-test].");
         return 2;
     }
     DWORD pid = positiveNumber(argv[1]);
@@ -421,7 +692,9 @@ int wmain(int argc, wchar_t **argv)
         DebugActiveProcessStop(pid);
         return 1;
     }
-    if (enforce)
+    if (tripTest)
+        puts("Trip test starts with stock selection until a bicycle is observed over 1200 m from its reserved lot.");
+    else if (enforce)
         puts("ACTIVE bicycle filter requested (1200 m). Check attachment and final counters.");
     bool initialBreak = true, draining = false, exited = false;
     ULONGLONG deadline = GetTickCount64() + seconds * 1000ULL;
@@ -434,6 +707,8 @@ int wmain(int argc, wchar_t **argv)
             draining = true;
         }
         DEBUG_EVENT e{};
+        if ((tripTest || familyTest) && !draining)
+            sampleLots();
         if (!WaitForDebugEvent(&e, 100))
         {
             if (GetLastError() != ERROR_SEM_TIMEOUT)
@@ -508,7 +783,7 @@ int wmain(int argc, wchar_t **argv)
                linkedVehicleChecks);
     if (education)
         printf("tier=1 checks=%u early_exits=%u (site 1 disabled)\n", ageChecks, ageExits);
-    for (int i = education ? 1 : 0; i < 3; ++i)
+    for (int i = education || familyTest ? 1 : 0; i < (familyTest ? 2 : 3); ++i)
         printf("site=%d hits=%u unresolved=%u verified_redirects=%u\n", i + 1, hits[i], invalid[i], redirected[i]);
     puts(failed ? "Probe error. Check attachment and cleanup." : (exited ? "Game exited." : "Detached."));
     return failed ? 1 : 0;
