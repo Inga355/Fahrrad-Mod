@@ -1,0 +1,382 @@
+// Standalone x64 observer for the three parking candidate loops in WRSR 1.2.0.9.
+#define NOMINMAX
+#include <windows.h>
+#include <wincrypt.h>
+#include <cmath>
+#include <cstdio>
+#include <cerrno>
+#include <cstring>
+#include <map>
+#include <set>
+#include <string>
+#include <tuple>
+
+#pragma comment(lib, "crypt32.lib")
+using Address = unsigned long long;
+static_assert(sizeof(void *) == 8);
+// The fourth breakpoint counts decisions immediately before the second loop.
+constexpr Address sites[] = {0x866967, 0x86a0f7, 0x86be77, 0x86a089};
+constexpr char expectedHash[] = "3eb4649c01c6a4e01f86ace3bd8135d6359ec3774cf93e17ab69c0f1b65e6d28";
+constexpr char bicycle[] = "3853762162/test_bicycle_0kw_22";
+HANDLE game;
+Address base;
+volatile LONG stopping;
+unsigned hits[3]{}, invalid[3]{};
+unsigned gatePassed{}, gateSkipped{};
+unsigned linkedVehicleChecks{};
+bool failed;
+
+BOOL WINAPI cancel(DWORD event)
+{
+    if (event != CTRL_C_EVENT && event != CTRL_BREAK_EVENT)
+        return FALSE;
+    InterlockedExchange(&stopping, 1);
+    return TRUE;
+}
+
+bool supported(HANDLE file)
+{
+    if (!file || file == INVALID_HANDLE_VALUE || GetFileSize(file, nullptr) != 10616832)
+        return false;
+    HANDLE mapping = CreateFileMappingW(file, nullptr, PAGE_READONLY, 0, 0, nullptr);
+    if (!mapping)
+        return false;
+    auto bytes = static_cast<const BYTE *>(MapViewOfFile(mapping, FILE_MAP_READ, 0, 0, 0));
+    BYTE digest[32]{};
+    DWORD length = sizeof digest;
+    bool ok = bytes && CryptHashCertificate2(L"SHA256", 0, nullptr, bytes, 10616832, digest, &length);
+    if (bytes)
+        UnmapViewOfFile(bytes);
+    CloseHandle(mapping);
+    char hex[65]{};
+    for (unsigned i = 0; i < sizeof digest; ++i)
+        sprintf_s(hex + i * 2, 3, "%02x", digest[i]);
+    return ok && strcmp(hex, expectedHash) == 0;
+}
+
+template <class T> bool read(Address address, T &result)
+{
+    SIZE_T count = 0;
+    return address >= 65536 &&
+           ReadProcessMemory(game, reinterpret_cast<void *>(address), &result, sizeof result, &count) &&
+           count == sizeof result;
+}
+
+Address pointer(Address address)
+{
+    Address value{};
+    return read(address, value) ? value : 0;
+}
+
+bool signaturesMatch()
+{
+    const BYTE instructions[][5] = {{0x4e, 0x8b, 0x6c, 0x10, 0x08},
+                                    {0x4e, 0x8b, 0x6c, 0x08, 0x08},
+                                    {0x4e, 0x8b, 0x74, 0x08, 0x08},
+                                    {0x8d, 0x04, 0x11, 0x85, 0xc2}};
+    for (int i = 0; i < 4; ++i)
+    {
+        BYTE bytes[5];
+        if (!read(base + sites[i], bytes) || memcmp(bytes, instructions[i], sizeof bytes))
+            return false;
+    }
+    return true;
+}
+
+// The break is immediately before loading the candidate pointer. R8 still holds
+// the source lot. Each routine keeps its citizen context in a different slot.
+Address vehicleAt(int site, Address frame)
+{
+    Address person = 0;
+    switch (site)
+    {
+    case 0:
+        person = pointer(frame + 0x1f8);
+        break;
+    case 1:
+        person = pointer(pointer(frame + 0x108) + 0xc8);
+        break;
+    case 2:
+        person = pointer(frame - 0x48);
+        break;
+    }
+    return pointer(person + 0x688);
+}
+
+void observe(int site, const CONTEXT &c)
+{
+    if (site == 3)
+    {
+        // The game enters the parking search for nonnegative modes or -2.
+        int mode = static_cast<int>(c.Rcx);
+        bool allowed = mode >= 0 || mode == -2;
+        // A linked person's vehicle is required on the branch into loop 2.
+        // Count observations, without retaining any person identifiers.
+        Address linked = pointer(c.Rbx + 0xc8);
+        if (linked && pointer(linked + 0x688))
+            ++linkedVehicleChecks;
+        unsigned &count = allowed ? gatePassed : gateSkipped;
+        if (++count == 1)
+            printf("site=2 prerequisite mode=%d\n", mode);
+        return;
+    }
+    ++hits[site];
+    Address offset = site == 0 ? c.R10 : c.R9;
+    Address entry = c.Rax + offset;
+    Address end = pointer(c.R8 + 0xcc8);
+    Address target = pointer(entry + 8);
+    Address vehicle = vehicleAt(site, c.Rbp);
+    Address type = pointer(vehicle + 0x1748);
+    int from{}, to{}, home = -1;
+    float metres{};
+    char model[128]{};
+    if (!vehicle || !type || !target || !c.Rax || offset % 0x78 || entry < c.Rax || end < entry ||
+        end - entry < 0x78 || pointer(c.R8 + 0xcc0) != c.Rax || pointer(vehicle + 0x4f0) != c.R8 ||
+        !read(c.R8, from) || !read(target, to) || !read(entry + 0x70, metres) || !std::isfinite(metres) ||
+        metres < 0 || !read(type + 0x200, model) || !model[0] || !memchr(model, 0, sizeof model))
+    {
+        if (++invalid[site] <= 3)
+            printf("site=%d unresolved context\n", site + 1);
+        return;
+    }
+    read(pointer(vehicle + 0x4f8), home);
+    // Limit both memory and output even when citizens repeatedly retry a lot.
+    static std::set<std::tuple<int, std::string, int, int, int, float>> seen;
+    if (seen.size() >= 256 || !seen.emplace(site, model, from, to, home, metres).second)
+        return;
+    const char *decision = strcmp(model, bicycle)
+                               ? "other-model"
+                               : (to == home ? "possible-return" : (metres > 1200 ? "over" : "within"));
+    printf("site=%d model=%s from=%d to=%d possible_home=%d metres=%.2f distance_check=%s\n", site + 1, model,
+           from, to, home, metres, decision);
+}
+
+struct Thread
+{
+    HANDLE handle;
+    CONTEXT original;
+};
+std::map<DWORD, Thread> threads;
+
+bool arm(DWORD id)
+{
+    HANDLE thread =
+        OpenThread(THREAD_GET_CONTEXT | THREAD_SET_CONTEXT | THREAD_SUSPEND_RESUME | SYNCHRONIZE, FALSE, id);
+    if (!thread)
+        return false;
+    CONTEXT c{};
+    c.ContextFlags = CONTEXT_DEBUG_REGISTERS;
+    if (!GetThreadContext(thread, &c) || (c.Dr7 & 0xff))
+    {
+        CloseHandle(thread);
+        return false;
+    }
+    threads.emplace(id, Thread{thread, c});
+    c.Dr0 = base + sites[0];
+    c.Dr1 = base + sites[1];
+    c.Dr2 = base + sites[2];
+    c.Dr3 = base + sites[3];
+    c.Dr7 = (c.Dr7 & ~0xffff00ffULL) | 0x55;
+    return SetThreadContext(thread, &c) != FALSE;
+}
+
+void restore()
+{
+    for (auto &[id, t] : threads)
+    {
+        if (WaitForSingleObject(t.handle, 0) == WAIT_OBJECT_0)
+            continue;
+        if (SuspendThread(t.handle) == DWORD(-1))
+        {
+            if (WaitForSingleObject(t.handle, 0) != WAIT_OBJECT_0)
+                failed = true;
+            continue;
+        }
+        if (!SetThreadContext(t.handle, &t.original))
+            failed = true;
+        if (ResumeThread(t.handle) == DWORD(-1))
+            failed = true;
+    }
+}
+
+DWORD exception(const DEBUG_EVENT &event, bool &initialBreak, bool draining)
+{
+    auto &ex = event.u.Exception.ExceptionRecord;
+    if (ex.ExceptionCode == EXCEPTION_BREAKPOINT && initialBreak)
+    {
+        initialBreak = false;
+        puts("Attached. Waiting for parking candidates.");
+        return DBG_CONTINUE;
+    }
+    if (ex.ExceptionCode != EXCEPTION_SINGLE_STEP)
+        return DBG_EXCEPTION_NOT_HANDLED;
+    auto it = threads.find(event.dwThreadId);
+    if (it == threads.end())
+        return DBG_EXCEPTION_NOT_HANDLED;
+    CONTEXT c{};
+    c.ContextFlags = CONTEXT_CONTROL | CONTEXT_INTEGER | CONTEXT_DEBUG_REGISTERS;
+    if (!GetThreadContext(it->second.handle, &c))
+    {
+        failed = true;
+        return DBG_EXCEPTION_NOT_HANDLED;
+    }
+    for (int i = 0; i < 4; ++i)
+    {
+        if (c.Rip != base + sites[i] || (!draining && !(c.Dr6 & (1ULL << i))))
+            continue;
+        if (!draining)
+            observe(i, c);
+        // Resume at the original instruction once without re-triggering it.
+        c.EFlags |= 0x10000;
+        c.Dr6 &= ~(1ULL << i);
+        c.ContextFlags = CONTEXT_CONTROL | CONTEXT_DEBUG_REGISTERS;
+        if (!SetThreadContext(it->second.handle, &c))
+            failed = true;
+        return DBG_CONTINUE;
+    }
+    return DBG_EXCEPTION_NOT_HANDLED;
+}
+
+DWORD positiveNumber(const wchar_t *text)
+{
+    if (*text < L'1' || *text > L'9')
+        return 0;
+    wchar_t *end = nullptr;
+    errno = 0;
+    DWORD value = wcstoul(text, &end, 10);
+    return errno || *end ? 0 : value;
+}
+
+int wmain(int argc, wchar_t **argv)
+{
+    if (argc != 3)
+    {
+        puts("Usage: ParkingProbe.exe SOVIET64_PID seconds (1..1800). Ctrl+C stops early.");
+        return 2;
+    }
+    DWORD pid = positiveNumber(argv[1]);
+    unsigned seconds = positiveNumber(argv[2]);
+    if (!pid || !seconds || seconds > 1800)
+        return 2;
+    setvbuf(stdout, nullptr, _IONBF, 0);
+    if (GetFileAttributesW(L"ParkingProbe.stop") != INVALID_FILE_ATTRIBUTES)
+    {
+        puts("Remove the previous ParkingProbe.stop file before starting.");
+        return 2;
+    }
+    game = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION | PROCESS_VM_READ | SYNCHRONIZE, FALSE, pid);
+    wchar_t path[32768];
+    DWORD size = ARRAYSIZE(path);
+    if (!game || !QueryFullProcessImageNameW(game, 0, path, &size) || !wcsrchr(path, L'\\') ||
+        _wcsicmp(wcsrchr(path, L'\\'), L"\\SOVIET64.exe"))
+    {
+        puts("Expected a running SOVIET64.exe.");
+        return 2;
+    }
+    HANDLE file = CreateFileW(path, GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, 0, nullptr);
+    bool ok = supported(file);
+    if (file != INVALID_HANDLE_VALUE)
+        CloseHandle(file);
+    if (!ok)
+    {
+        puts("Unsupported executable hash.");
+        return 2;
+    }
+    SetConsoleCtrlHandler(cancel, TRUE);
+    if (!DebugActiveProcess(pid))
+    {
+        printf("Attach failed: %lu\n", GetLastError());
+        return 1;
+    }
+    if (!DebugSetProcessKillOnExit(FALSE))
+    {
+        DebugActiveProcessStop(pid);
+        return 1;
+    }
+    bool initialBreak = true, draining = false, exited = false;
+    ULONGLONG deadline = GetTickCount64() + seconds * 1000ULL;
+    for (;;)
+    {
+        if (!draining && (failed || stopping || GetTickCount64() >= deadline ||
+                          GetFileAttributesW(L"ParkingProbe.stop") != INVALID_FILE_ATTRIBUTES))
+        {
+            restore();
+            draining = true;
+        }
+        DEBUG_EVENT e{};
+        if (!WaitForDebugEvent(&e, 100))
+        {
+            if (GetLastError() != ERROR_SEM_TIMEOUT)
+            {
+                failed = true;
+                break;
+            }
+            if (draining)
+                break;
+            continue;
+        }
+        DWORD action = DBG_CONTINUE;
+        switch (e.dwDebugEventCode)
+        {
+        case CREATE_PROCESS_DEBUG_EVENT:
+            base = reinterpret_cast<Address>(e.u.CreateProcessInfo.lpBaseOfImage);
+            if (e.u.CreateProcessInfo.hFile)
+                CloseHandle(e.u.CreateProcessInfo.hFile);
+            if (!signaturesMatch())
+            {
+                puts("Instruction mismatch.");
+                failed = true;
+                break;
+            }
+            [[fallthrough]];
+        case CREATE_THREAD_DEBUG_EVENT:
+            if (!draining && !arm(e.dwThreadId))
+            {
+                printf("Cannot reserve debug registers for thread %lu (error %lu).\n", e.dwThreadId,
+                       GetLastError());
+                failed = true;
+            }
+            break;
+        case EXIT_THREAD_DEBUG_EVENT:
+            if (auto it = threads.find(e.dwThreadId); it != threads.end())
+            {
+                CloseHandle(it->second.handle);
+                threads.erase(it);
+            }
+            break;
+        case LOAD_DLL_DEBUG_EVENT:
+            if (e.u.LoadDll.hFile)
+                CloseHandle(e.u.LoadDll.hFile);
+            break;
+        case EXCEPTION_DEBUG_EVENT:
+            action = exception(e, initialBreak, draining);
+            break;
+        case EXIT_PROCESS_DEBUG_EVENT:
+            exited = true;
+            break;
+        }
+        if (!ContinueDebugEvent(e.dwProcessId, e.dwThreadId, action))
+        {
+            failed = true;
+            break;
+        }
+        if (exited)
+            break;
+    }
+    if (!exited)
+    {
+        if (!draining)
+            restore();
+        if (!DebugActiveProcessStop(pid))
+            failed = true;
+    }
+    for (auto &[id, t] : threads)
+        CloseHandle(t.handle);
+    CloseHandle(game);
+    printf("site=2 prerequisite passed=%u skipped=%u linked_vehicle_checks=%u\n", gatePassed, gateSkipped,
+           linkedVehicleChecks);
+    for (int i = 0; i < 3; ++i)
+        printf("site=%d hits=%u unresolved=%u\n", i + 1, hits[i], invalid[i]);
+    puts(failed ? "Probe error. Check attachment and cleanup." : (exited ? "Game exited." : "Detached."));
+    return failed ? 1 : 0;
+}

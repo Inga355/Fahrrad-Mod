@@ -48,6 +48,25 @@ $OBJECT_VEHICLE test_bicycle_0kw_25
 
 The 18 and 25 km/h variants remain available as controls. See the [speed comparison](docs/test_results.md#zero-power-speed-comparison).
 
+## Optional live parking diagnostic
+
+[ParkingProbe](tools/ParkingProbe.cpp) observes candidate searches on Windows x64, game 1.2.0.9, Steam build 26953348. The Workshop vehicle runs independently. The probe never enforces a range limit. See [measurements](docs/test_results.md#live-parking-diagnostic) and [build-specific offsets](docs/technical_analysis.md#local-destination-selection-analysis).
+
+Build from the repository root in an x64 Visual Studio Native Tools command prompt with the Windows SDK.
+
+```bat
+if not exist out mkdir out
+cl /nologo /std:c++17 /EHsc /W4 /O2 /MT /Foout\ParkingProbe.obj /Feout\ParkingProbe.exe tools\ParkingProbe.cpp
+tasklist /FI "IMAGENAME eq SOVIET64.exe"
+out\ParkingProbe.exe PID 300
+```
+
+Replace PID with the running game's numeric process ID. Load a disposable save first. Use one debugger only. The tool checks the executable hash and live instructions, temporarily sets hardware breakpoints on game threads and resumes execution after each observation. Debugging can stall or disrupt the game. Keep console output flowing. No game code, files or simulation values are patched.
+
+Run the simulation during the 1–1800 second window. Stop with Ctrl+C or create an empty `ParkingProbe.stop` in the launch directory. Wait for `Detached.` before closing the terminal. Remove the marker before reuse. Avoid forced termination. If cleanup fails, restart the game from the disposable save before retrying. Revalidate every offset on a new build.
+
+Output is console-only. Up to 256 distinct candidate rows are printed, with aggregate counts including repeats. Only the exact local 22 km/h model receives a trial classification. Treat possible home matches as provisional. An observed candidate may fail later game checks.
+
 ## Project notes
 
 - [Technical analysis](docs/technical_analysis.md)

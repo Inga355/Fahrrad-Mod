@@ -139,3 +139,19 @@ Record pass, fail or blocked with a screenshot or observed value and the save na
 | Save and restore | Save to a new name with vehicles parked and in transit. Quit and reload with the same WIP ID. Verify ownership, position, fuel, and resumed trips. |
 
 Use the [separate fuel variants](../README.md#build-the-fuel-test-variants) to reproduce the consumption-entry and low-power checks. Keep the baseline save and record which variant created each follow-up save.
+
+## Live parking diagnostic
+
+**Practically tested and confirmed.** On 10 December 2026, ParkingProbe observed SOVIET64.exe 1.2.0.9 (Steam 26953348) in Bicycle Range Comparison. A paused attach and detach produced zero candidates. Separate running samples gave the following counts. Six extra stock Fiats were purchased during the disposable session to increase coverage. No manual overwrite of the baseline was needed.
+
+| Probe revision | Site 1 | Site 2 | Site 3 | Unresolved candidate reads | Site 2 prerequisite |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Three sites | 15 | 0 | 171 | 0 | Unobserved |
+| Added prerequisite | 18 | 0 | 354 | 0 | 17 skipped, zero passed |
+| Added linked vehicle count | 12 | 0 | 396 | 0 | 14 skipped, zero passed, zero readable linked vehicle pointers |
+
+Sites 1 and 3 both exposed the exact 22 km/h bicycle, the earlier 18 km/h variant and the stock F 126p. The trial comparison classified 28 to 33 at 1,042.68 m as within and 28 to 25 at 1,668.93 m as over for the selected bicycle. Both controls printed other-model. These values match the offline records. The engine can still reject entries such as dealer 31 after observation. Counts include repeated inspections. No destination choice was changed or final booking inferred.
+
+A Fiat search from 25 showed candidate 28 at 1,668.93 m with possible_home 33. Current lot and the tentative home field can differ. The meaning of that field needs independent confirmation. The stop marker ended observation with Detached. A stale marker prevented startup. Malformed PID and duration 1801 returned exit code 2.
+
+**Further investigation required.** In a separate copy, provide a working school within walking distance of a remote workplace parking lot, outside walking range of the home block. Arrange a commuting Fiat owner with a child aged 7–15 needing basic education. Compare a childless driver and, if possible, a bicycle owner. Record prerequisite passes, linked vehicle checks, resolved site 2 rows and visible trip purpose. A missing hit alone cannot exclude this path for single-seat vehicles.

@@ -145,3 +145,11 @@ These are connection lengths. Vehicle odometers can include parking manoeuvres a
 | Separate cycleways | **Not supported** as a documented bicycle-specific routing network. A restricted road corridor could be explored, subject to verified access controls and normal road pathfinding. |
 
 [Personal vehicle routing](https://wiki.hoodedhorse.com/Workers_Resources_Soviet_Republic/Units) - [Dealer](https://wiki.hoodedhorse.com/Workers_Resources_Soviet_Republic/Car_dealer) - [Parking and production](https://wiki.hoodedhorse.com/Workers_Resources_Soviet_Republic/Question_and_answers) - [Vehicle costs](https://wiki.hoodedhorse.com/Workers_Resources_Soviet_Republic/Vehicles)
+
+### Live selection evidence
+
+**Practically tested and confirmed.** The [live results](test_results.md#live-parking-diagnostic) extend the offline analysis above. ParkingProbe samples the candidate loads seven bytes after each listed loop entry. Sites 1 and 3 expose the model and stored road distance together before the ordinary checks. This makes a selective road-distance comparison feasible there. Safe control flow changes and full coverage remain unverified.
+
+**Technically suspected.** Site 2 may serve education trips involving another household member. Local disassembly shows age and education checks, a caller near `0x86870D` iterating linked records and another near `0x873CC4` supplying mode −2. The prerequisite at `0x86A089` admits a nonnegative signed low ECX or −2. Mode −1 skips the search. Passing still requires suitable context. The fourth breakpoint counts these observations and independently samples the linked vehicle pointer. A failed pointer read also counts as absent. The site 2 candidate layout remains unverified live.
+
+**Further investigation required.** Correlate destination commitment and return purpose with visible trips before redirecting any branch. The pointer at vehicle offset `+0x4F8` is provisional. No external loader is required for observation. Debugger overhead makes these runs unsuitable for timing benchmarks.

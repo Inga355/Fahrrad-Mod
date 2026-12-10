@@ -21,3 +21,7 @@ The game stores shared parking connections in the save. Keep those connections i
 The installed scripting reference exposes building positions through `Building.vPosition`. Horizontal coordinates allow a straight-line estimate if route distance is unavailable at selection. A river crossing or one-way detour can make a short straight-line trip exceed the road budget. Both metrics require a way to reject a candidate before commitment.
 
 Validate the candidate loops with a project-owned diagnostic build before enabling filtering. Check the executable and all required sites before activating any changes. Disable the entire extension on a mismatch. Stock routing is the fallback when the extension is disabled. Code executing inside the game can still crash that session. Keep saves independent of the extension so users can restart with the standalone vehicle. Agree on native deployment before implementation.
+
+### Diagnostic boundary
+
+The optional [observer](../tools/ParkingProbe.cpp) runs outside the game and is independent of the Workshop item. It temporarily uses all four x64 hardware breakpoint slots per thread. Keep it separate from any future enforcement mechanism. Debugger stalls and build-specific offsets make continuous use undesirable. Sites 1 and 3 now have live evidence. Site 2 and home identification remain open. No deployment mechanism or permanent patch has been selected.
