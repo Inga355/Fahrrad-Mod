@@ -43,3 +43,7 @@ Four hardware slots cover two early searches, shared final ranking and dealer ho
 Separate the source dealer rule from destination parking. An exact dealer definition restricts automatic citizen handover to the same registered model used by range and parking. Ordinary dealers remain mixed. Skip incompatible stock before selection so later bicycles remain reachable. Recheck the dealer during home allocation. Keep inventory, prices, buyer priority, reservations and movement under game control.
 
 The combined helper temporarily reuses two hardware slots on the individual thread during synchronous dealer processing. The common exit restores the normal search layout. This depends on the pinned control flow. Revalidate exits, nesting and timing after updates. No persistent policy is written to the save. Preventing unsuitable imports and handling load transitions are separate release requirements.
+
+## Paused purchase experiment
+
+The four hardware breakpoint slots are already occupied during simulation. The explicit --catalog mode assigns slot 2 (zero-based) to catalog construction across threads, replacing the secondary early trip check. Final ranking and dealer handover remain armed. Pause manually for the whole experiment. The helper cannot enforce pause. Keep --combined as the simulation default until both paths can run together with verified coverage. Reopen purchase dialogs across mode changes. The stock game owns sorting, prices, payment and inventory.

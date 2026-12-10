@@ -23,6 +23,9 @@ constexpr char expectedHash[] = "3eb4649c01c6a4e01f86ace3bd8135d6359ec3774cf93e1
 bool enforce;
 bool tripTest, waitingForRemoteLot, familyTest;
 bool rackMode, combined;
+bool catalog;
+constexpr Address catalogSite = 0x3fd006, catalogNext = 0x3fd5cf;
+unsigned catalogChecks, catalogSkips, catalogUnknown;
 int rackId;
 constexpr Address homeSite = 0x1e2e8e, homeNext = 0x1e2fd1;
 constexpr Address offerSite = 0x1e3b2f, offerNext = 0x1e3b12, dealerEnd = 0x1e3e18;
@@ -82,6 +85,14 @@ Address pointer(Address address)
 
 bool signaturesMatch()
 {
+    if (catalog)
+    {
+        BYTE bytes[6];
+        const BYTE check[] = {0x41,0x83,0xfc,7,0x0f,0x84};
+        const BYTE next[] = {0x8b,0x45,0xcf,0x49,0x8b,0x8d};
+        if (!read(base + catalogSite, bytes) || memcmp(bytes, check, sizeof check) ||
+            !read(base + catalogNext, bytes) || memcmp(bytes, next, sizeof next)) return false;
+    }
     // In active mode stop at the game's first JB, after loading the candidate.
     // Require its existing rejection destination and the loop increment there.
     const BYTE increments[][5] = {{0xff, 0xc3, 0x89, 0x5d, 0xd0},
@@ -776,6 +787,31 @@ bool skipOffer(const CONTEXT &c)
     return skip;
 }
 
+// R14 is the destination building, RSI the current vehicle definition.
+// Only subtract candidates. The game still applies its own remaining filters.
+bool skipCatalog(const CONTEXT &c)
+{
+    if (!c.R14) return false;
+    ++catalogChecks;
+    int id{};
+    char dealer[128]{}, model[128]{};
+    Address first = pointer(c.R13 + 0x128f8), end = pointer(c.R13 + 0x12900);
+    if (!first || c.Rsi < first || c.Rsi >= end || (c.Rsi - first) % 0xa0c8 ||
+        pointer(c.Rbp + 0x6f) != c.R14 || !read(c.R14, id) || id <= 0 ||
+        !read(pointer(c.R14 + 0x318), dealer) || !memchr(dealer, 0, sizeof dealer) ||
+        !read(c.Rsi + 0x200, model) || !model[0] || !memchr(model, 0, sizeof model))
+    {
+        ++catalogUnknown;
+        return false;
+    }
+    bool skip = rejectDealerSale(dealer, model);
+    static std::set<std::tuple<int, bool, bool>> seen;
+    if (seen.size() < 64 && seen.emplace(id, skip, !strcmp(model, bicycle)).second)
+        printf("catalog building=%d definition=%s example=%s action=%s\n",
+               id, dealer, model, skip ? "skip" : "stock");
+    return skip;
+}
+
 struct Thread
 {
     HANDLE handle;
@@ -800,7 +836,8 @@ bool arm(DWORD id)
     threads.emplace(id, Thread{thread, c});
     c.Dr0 = base + sites[0];
     c.Dr1 = base + sites[1];
-    c.Dr2 = base + sites[2];
+    // Paused shopping borrows the secondary early search slot on all threads.
+    c.Dr2 = base + (catalog ? catalogSite : sites[2]);
     c.Dr3 = base + (combined ? offerSite : sites[3]);
     c.Dr7 = (c.Dr7 & ~0xffff00ffULL) | 0x55;
     return SetThreadContext(thread, &c) != FALSE;
@@ -851,13 +888,18 @@ DWORD exception(const DEBUG_EVENT &event, bool &initialBreak, bool draining)
         // During this thread's synchronous dealer call, borrow early search
         // slot 0 for the common exit and use slot 3 for home allocation.
         bool &inside = it->second.inDealer;
-        Address site = combined && inside && i == 0 ? dealerEnd :
+        Address site = catalog && i == 2 ? catalogSite :
+                       combined && inside && i == 0 ? dealerEnd :
                        combined && !inside && i == 3 ? offerSite : sites[i];
         if (c.Rip != base + site || (!draining && !(c.Dr6 & (1ULL << i))))
             continue;
         if (!draining)
         {
-            if (site == offerSite && combined)
+            if (site == catalogSite)
+            {
+                if (skipCatalog(c)) c.Rip = base + catalogNext;
+            }
+            else if (site == offerSite && combined)
             {
                 if (skipOffer(c)) c.Rip = base + offerNext;
                 else
@@ -889,6 +931,8 @@ DWORD exception(const DEBUG_EVENT &event, bool &initialBreak, bool draining)
             check.ContextFlags = CONTEXT_CONTROL;
             if (!GetThreadContext(it->second.handle, &check) || check.Rip != c.Rip)
                 failed = true;
+            else if (site == catalogSite)
+                ++catalogSkips;
             else if (combined && site == offerSite)
                 ++rejectedOffers;
             else if (++redirected[i] == 1)
@@ -911,7 +955,8 @@ DWORD positiveNumber(const wchar_t *text)
 
 int wmain(int argc, wchar_t **argv)
 {
-    combined = argc == 4 && !wcscmp(argv[3], L"--combined");
+    catalog = argc == 4 && !wcscmp(argv[3], L"--catalog");
+    combined = catalog || (argc == 4 && !wcscmp(argv[3], L"--combined"));
     rackMode = combined || (argc == 4 && !wcscmp(argv[3], L"--rack-audit")) ||
                (argc == 5 && !wcscmp(argv[3], L"--rack-test"));
     if (rackMode && argc == 5)
@@ -943,13 +988,14 @@ int wmain(int argc, wchar_t **argv)
         sites[0] = 0x869d31;
     if (argc != 3 && !education && !enforce && !familyTest)
     {
-        puts("Usage: ParkingProbe.exe SOVIET64_PID seconds (1..1800) [--education|--limit|--combined|--trip-test|--family-test|--rack-audit|--rack-test LOT_ID].");
+        puts("Usage: ParkingProbe.exe SOVIET64_PID seconds (1..1800) [--education|--limit|--combined|--catalog|--trip-test|--family-test|--rack-audit|--rack-test LOT_ID].");
         return 2;
     }
     DWORD pid = positiveNumber(argv[1]);
     unsigned seconds = positiveNumber(argv[2]);
     if (!pid || !seconds || seconds > 1800)
         return 2;
+    if (catalog) puts("Paused shopping only. Reopen purchase dialogs. Restore --combined before resuming.");
     setvbuf(stdout, nullptr, _IONBF, 0);
     if (GetFileAttributesW(L"ParkingProbe.stop") != INVALID_FILE_ATTRIBUTES)
     {
@@ -1077,6 +1123,8 @@ int wmain(int argc, wchar_t **argv)
     for (auto &[id, t] : threads)
         CloseHandle(t.handle);
     CloseHandle(game);
+    if (catalog)
+        printf("catalog checks=%u unresolved=%u verified_skips=%u\n", catalogChecks, catalogUnknown, catalogSkips);
     if (!enforce)
         printf("site=2 prerequisite passed=%u skipped=%u linked_vehicle_checks=%u\n", gatePassed, gateSkipped,
                linkedVehicleChecks);

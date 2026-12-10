@@ -22,7 +22,16 @@ Pause and detach before loading another save. Restart the helper after loading. 
 
 Run `.\tools\Build-TestRack.ps1 -GameRoot "D:\SteamLibrary\steamapps\common\SovietRepublic" -Dealer` after preparing the vehicle draft. Check that 1900120121 is unused in WIP and subscriptions. Copy the complete generated `out/1900120121` folder into `media_soviet/workshop_wip`. Never publish this synthetic item. Reload a disposable save and search Workshop buildings for **Test Bicycle Dealer**. Provide workers, eligible residents, road access and available parking. Keep the draft installed for dependent saves.
 
-Rebuild ParkingProbe and use the same combined launcher. Only the registered bicycle can be handed to citizens by this dealer on the tested path. Ordinary dealers stay mixed. The purchase catalog still accepts cars. Supply bicycles only. An unwanted car occupies space, attracts repeated checks and may sell whenever the helper is inactive, including around reload. Pause and detach before loading. Restart after loading. See [dealer evidence](docs/test_results.md#bicycle-dealer).
+Rebuild ParkingProbe and use the same combined launcher. Only the registered bicycle can be handed to citizens by this dealer on the tested path. Ordinary dealers stay mixed. The default simulation mode still lists cars. Use the optional shopping mode below to narrow the list. Supply bicycles only. An unwanted car occupies space, attracts repeated checks and may sell whenever the helper is inactive, including around reload. Pause and detach before loading. Restart after loading. See [dealer evidence](docs/test_results.md#bicycle-dealer).
+
+### Bicycle dealer purchase test
+
+1. Rebuild ParkingProbe. Pause the disposable game and close all purchase dialogs. Stop any running helper and wait for detachment.
+2. Run `.\tools\Start-BicycleRange.ps1 -PausedShopping` and wait for attachment. This selects `--catalog`. Keep the simulation paused because the catalog borrows one early destination check.
+3. Open ruble purchases at Test Bicycle Dealer and enable **Workshop objects**. Expect only Test Bicycle 0 kW 22 km/h when eligible. An empty list is normal with Workshop disabled. Close and reopen stale lists. If cars appear, stop before buying.
+4. Close the dialog, stop the helper and wait for detachment. Run the launcher without the switch before resuming simulation. Repeat this sequence for another filtered purchase.
+
+The filter acts when the list is built. Cached entries, direct deliveries and other purchase paths have no transaction guard. See [purchase tests](docs/test_results.md#dealer-purchase-catalog).
 
 ## Build and load locally
 

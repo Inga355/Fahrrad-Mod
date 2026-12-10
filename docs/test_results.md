@@ -299,3 +299,20 @@ Verified redirects divided by hits are repeated candidate events. Neither run re
 The mixed run recorded 1,036 offer checks, 1,023 verified skips and 13 common exits. The repeat recorded 74 checks, 73 skips and one exit. Neither reported unresolved offers. These counts include repeated checks of the same stock. Range and parking redirects continued. Both sessions detached normally.
 
 **Further investigation required.** The previously listed Fiat was absent after detached save/load. The repeat also showed an empty sales list after stopping the helper. No trace covers those transitions. Do not infer sale, deletion or persistence from the panel alone. Pausing alone is insufficient evidence of protection. Avoid incompatible inventory. Test catalog filtering before payment, freight delivery, loading with protected stock and larger populations before release.
+
+## Dealer purchase catalog
+
+**Practically tested and confirmed, 2026-12-10.** Paused on 15 September 1980 in the disposable republic, Steam build 26953348, game 1.2.0.9. MSVC x64 /W4 build and standalone policy assertions passed.
+
+| Check | Observation |
+| --- | --- |
+| Baseline at bicycle dealer 44 | Five ruble pages of original vehicles, six with Workshop enabled. |
+| Attach with existing list | Sorting by name still showed cars. Close and reopen before buying. |
+| Fresh ruble list | Empty with original objects alone. With both sources enabled the sole entry was Test Bicycle 0 kW 22 km/h. |
+| Buy once | Balance fell from 9,224,494 to 9,224,482 rubles. Dealer stock rose from zero to one Test Bicycle. No save was overwritten. |
+| Dollar list | Empty both before and after enabling Workshop. |
+| Ordinary dealer 31 | Five original ruble pages including F 126p on page one. No control purchase. |
+
+The helper detached normally after 2,080 candidate checks, zero unresolved contexts counted and 1,183 verified skips. Counts include repeated and intermediate candidates. No simulation trips ran in this test.
+
+**Further investigation required.** Concurrent coverage, cached purchase commands, freight, reload, other currencies with eligible models and other builds remain unverified. The earlier mixed-stock results describe the default simulation mode.
