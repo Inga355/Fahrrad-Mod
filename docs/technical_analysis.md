@@ -83,11 +83,39 @@ A future implementation should use the existing live tank value and stable vehic
 
 **Documented, but not tested locally.** TesmioLoader's separate Walking Distance plugin targets WRSR 1.2.0.9 and documents a `car_distance` setting, expressed in metres. It sets the shared limit when building parking connections. Setting it to 1200 would reduce the range for ordinary cars as well as bicycles. Existing connections are stored in the save. The plugin documents an optional regeneration on load for applying the global setting to existing connections. Its design identifies where parking distances are calculated and stored. [Walking Distance internals](https://github.com/MaxLegend/TesmioLoader/blob/master/docs/12-walking.md) | [Workshop release](https://steamcommunity.com/sharedfiles/filedetails/?id=3773771138)
 
-**Further investigation required.** The proposed bicycle rule is 1,200 m of routed road distance per automatic leg from the current parking lot to a candidate destination lot. Identify the point where the game matches a specific vehicle with a candidate lot before it commits to a trip. Check whether the point exposes the stable vehicle identity, the existing connection distance and the trip purpose. If it does, skip over-distance candidates for bicycle definitions and let normal selection continue. Preserve the game's normal home return. The native integration point remains unverified. [Architecture](architecture.md#private-bicycle-destination-selection)
+**Technically suspected.** Three candidate loops in the installed executable can support a bicycle-specific filter. The proposed rule allows up to 1,200 m of routed road distance from the current lot before committing to a destination. Preserve the game's normal home return. [Local evidence](#local-destination-selection-analysis) | [Architecture](architecture.md#private-bicycle-destination-selection)
 
 **Not supported by the reviewed configuration and scripting interfaces.** No setting for a model-specific private trip limit was found in the stock definitions, local `paths/pathtypes.ini`, or installed scripting reference. `Building_ParkingBuilding_GetID` and `Building_ParkingBuilding_GetDistance` expose existing connections to scripts. Vehicle schedule operations are also documented. The reference provides no documented way to filter destinations in the citizen's automatic selection. Refueling search can redirect a vehicle already travelling and would couple the distance rule to fuel state. A strict bicycle-specific cap needs control of destination eligibility before departure.
 
 **Documented, but not tested as a range control.** The stock minimum-speed sign filters road access by vehicle capability. Placing it on every exit of an isolated district can constrain where a slow vehicle can go in a test. It also affects other vehicles below the threshold and its boundary is defined by the road layout. The citizen wiki describes a separate rule for returning a private car to its home lot. A future bicycle-specific filter should allow a homebound leg and test that behavior separately. [Traffic signs](https://wiki.hoodedhorse.com/Workers_Resources_Soviet_Republic/Traffic_simulation#Minimum_speed_limit) | [Personal cars](https://wiki.hoodedhorse.com/Workers_Resources_Soviet_Republic/Units#Personal_cars)
+
+### Local destination selection analysis
+
+**Practically tested and confirmed offline.** Read-only inspection used the installed LLVM disassembler, the PE exception table, the installed script declarations and the existing disposable **Bicycle Range Comparison** save. The target was SOVIET64.exe 1.2.0.9, Steam build 26953348, PE timestamp 0x6B05A574, SHA-256 `3EB4649C01C6A4E01F86ACE3BD8135D6359EC3774CF93E17AB69C0F1B65E6D28`. All addresses below are relative to the image base for that exact executable. They describe static observations. Runtime coverage and safe interception remain open.
+
+The local connection builder at `0x1480A0` loads 2500.0 at `0x148196` and fills the vector at building offset `+0xCC0`. The start and end pointers are eight bytes apart. Each parking entry occupies `0x78` bytes. Its target pointer is at `+0x08`. The builder copies a path result float at `0x148352` into the entry at `+0x70`. The copy routine at `0x2247F0` and serializer at `0x207D30` independently reference that field. Walking entries have a different stride and distance offset. The upstream [connection analysis](https://github.com/MaxLegend/TesmioLoader/blob/master/docs/12-walking.md) provided the starting point. Use the local parking layout for this build.
+
+Three loops load each destination, check building type 38 (parking in the installed script reference), check capacity, and examine walking connections from that lot. Each already has a branch that skips a rejected candidate. The dispatcher near `0x875755` calls all three on different paths.
+
+| Routine | Read candidate | Advance to next candidate | Context leading to the vehicle at loop entry |
+| --- | --- | --- | --- |
+| `0x865F70` | `0x866960` | `0x866D92` | Saved second argument at frame offset `+0x1F8`, then pointer at `+0x688` |
+| `0x869C40` | `0x86A0F0` | `0x86A453` | Saved second argument at frame offset `+0x108`, then pointers at `+0xC8` and `+0x688` |
+| `0x86B820` | `0x86BE70` | `0x86C1E0` | Second argument copied to frame offset `-0x48`, then pointer at `+0x688` |
+
+All three obtain the source lot through vehicle offset `+0x4F0`. Vehicle save and load routines at `0x6FA7D0` and `0x6FC420` use the type pointer at `+0x1748` and a null-terminated identifier at type offset `+0x200`. The local vehicles.bin contains the exact identifier `3853762162/test_bicycle_0kw_22`. Match the full registered identifier for each supported item. A published item can have a different prefix. Verify pointer validity and context lifetime on every loop iteration before using these observations in a runtime extension.
+
+**Practically tested and confirmed offline.** In buildings_game.bin the parking serializer's 36-byte header carries the target ID at byte zero and a float at byte 16. Matching reciprocal records agreed within 0.001 m. Applying the proposed inclusive comparison offline gives the following results. IDs are local to this save.
+
+| Connection | Approximate stored length | Proposed bicycle decision |
+| --- | ---: | --- |
+| Medium lot 28 to small lot 33 | 1,042.68 m | Eligible |
+| Medium lot 28 to small lot 25 | 1,668.93 m | Skip |
+| Small lot 33 to small lot 25 | 666.46 m | Eligible by leg |
+
+These are connection lengths. Vehicle odometers can include parking manoeuvres and other travel. A two-stop outing from 28 through 33 to 25 illustrates the long return problem. Both outward legs fit individually, while the direct return exceeds the budget. An optional second check could require a viable route from each candidate back to the reserved home lot within budget. Use the return direction on asymmetric networks. Always allow an actual home return, including after road changes.
+
+**Further investigation required.** Confirm the association of each loop with work, shopping, other needs and shared or claimed vehicles. Check special return paths and whether any destination is committed elsewhere. On a copied save, observe candidate IDs, model identity, distance and outcome before enabling a filter. Then verify inclusive boundary behavior, alternative selection, ordinary cars, a multi-stop return and reload with the extension disabled. Keep diagnostics bounded. The inspection used no external plugin and made no runtime or save changes.
 
 ## Speed and acceleration
 
