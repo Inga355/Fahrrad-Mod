@@ -345,3 +345,20 @@ buildings_types/fence_gate.ini and busstop.ini use $CONNECTION_ROAD_ALLOWPASS. A
 **Technical hypothesis.** A disconnected stock road with bicycle-only inventory and destinations can isolate through traffic. This remains a layout convention. Direct purchases, a new road link or depot orders could introduce other vehicles. A connected cycle road needs model-aware routing before reservation and during replanning. The existing parking filter cannot stop a Fiat using a shortcut between ordinary lots. Prefer stable bicycle identifiers over weight or speed. An integrated lane also needs independent following, turns, merges and junction priority. Test a separate route first.
 
 **Further investigation required.** In a copy of parkpair, use two ordinary lots with a short shortcut and a longer bypass within 1,200 m. Record unmodified route choices first. A future project-owned rule should admit only registered bicycles on the shortcut in both directions. Verify a Fiat takes the bypass, then remove the bypass in a disposable copy and verify the Fiat does not reserve an unreachable destination. Check actual tracks, returns, link removal, save/reload and behaviour without the extension. Test buses, freight, service and emergency vehicles separately before claiming exclusive use. A stock road reopens to general traffic without enforcement. Keep this failure mode explicit.
+
+### Model-specific road comparison (1.2.0.9, Steam build 26953348)
+
+**Implemented offline.** ParkingProbe.cpp route() returns a destination distance from the parking list. It does not expose a sequence of road fragments. RoadAccess.h uses the existing isBicycle exact model list. A marked fragment is excluded for all other identifiers, including unknown models. All ordinary roads retain their original eligibility in this comparison.
+
+Run mod/speed/RoadSurvey.txt once in the paused local diagnostic draft as for ParkingAccess, then restore BicycleSpeed.txt. The installed scripts/SOVIETInstructions.txt Road API supplies fragment count, nOneWay, endpoint building indices, fLength and vHub0/vHub1 coordinates. Keep the survey and save local. In a Visual Studio developer shell with an existing out directory run:
+
+```powershell
+cl /nologo /W4 /EHsc /std:c++17 tools/RoadComparison.cpp /Foout/RoadComparison.obj /Feout/RoadComparison.exe
+node tools/test-road-comparison.mjs ./out/RoadComparison.exe
+node tools/road-survey.mjs "$root/log.html" | Set-Content out/road-survey.txt -Encoding ascii
+if ($LASTEXITCODE -eq 0) { Get-Content out/road-survey.txt | ./out/RoadComparison.exe 25 33 317 }
+```
+
+The parser requires the latest snapshot to include all fragments in order and an end marker. Unfinished fragments and surveys above the 1,024 limit are unsupported. The comparison uses Dijkstra with length costs and exact matches on logged XYZ triples. Rounding can join unrelated endpoints or separate adjacent ones. Nonzero nOneWay values are excluded pending direction validation. Require a single surveyed two-way entrance per endpoint. Junction rules, signs, building traversal and travel time are outside this model. Fragment indices are local to the survey. Never reuse 317 without rechecking geometry.
+
+**Further investigation required.** For live routing, first establish whether the game can select a different path for two vehicles travelling between the same lots. Observe a stock restriction and alternate path with actual vehicles. Check route reuse in both request orders. A shared distance or cached route cannot encode differing access unless the game validates it per access class. Evaluate permissions before reservation and during replanning. Preserve stock restrictions, keep the 1,200 m outbound rule separate and require legal return access even when exempt from range. Do not rewrite common parking lists. The reviewed scripting API does not expose this per-fragment routing decision. No live enforcement has been implemented.

@@ -1,0 +1,48 @@
+include("include/SOVIETInstructions.txt");
+
+defineVariable(Road, segment);
+defineVariable(int, kind);
+defineVariable(int, total);
+defineVariable(int, pos);
+defineVariable(int, flag);
+defineVariable(float, value);
+
+defineFunction(main, void)
+{
+    Script_SetUpdateFrequency(50000);
+    kind = 0;
+    Road_GetNumberOfFragments(kind, total);
+    Log_PrintInfo("RS_BEGIN");
+    Log_PrintInfo(total);
+    for (pos=0, pos<total & pos<1024, pos=pos+1)
+    {
+        segment.GetDataByIndex(kind, pos);
+        if (segment.nValidRead & segment.bFinished)
+        {
+            Log_PrintInfo("RS_EDGE");
+            Log_PrintInfo(pos);
+            flag = segment.nOneWay;
+            Log_PrintInfo(flag);
+            flag = segment.nHub0BuildingIndex;
+            Log_PrintInfo(flag);
+            flag = segment.nHub1BuildingIndex;
+            Log_PrintInfo(flag);
+            value = segment.fLength;
+            Log_PrintInfo(value);
+            value = segment.vHub0.x;
+            Log_PrintInfo(value);
+            value = segment.vHub0.y;
+            Log_PrintInfo(value);
+            value = segment.vHub0.z;
+            Log_PrintInfo(value);
+            value = segment.vHub1.x;
+            Log_PrintInfo(value);
+            value = segment.vHub1.y;
+            Log_PrintInfo(value);
+            value = segment.vHub1.z;
+            Log_PrintInfo(value);
+        }
+    }
+    Log_PrintInfo("RS_END");
+    Script_End();
+}

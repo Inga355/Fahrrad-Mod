@@ -567,3 +567,20 @@ Lot 54 retained ten PARK entries. Lot 55 listed only dealer 48, and dealer 48 li
 **Practically checked in the UI.** In paused parkpair the road toolbar exposed asphalt construction, one-way designation and waypoint placement. Traffic simulation initially showed Simple. Temporarily selected Complex, reopened the road toolbar, restored Simple and verified it in game settings. No road or sign was placed and no new save was written manually.
 
 **Further investigation required.** The toolbar check did not establish the full sign catalogue or available weight increments. No custom road, lane or vehicle restriction was installed. No bicycle versus Fiat route test was performed. See the bicycle roads analysis for the proposed comparison.
+
+### Vehicle-specific route comparison on parkpair (1.2.0.9, Steam build 26953348)
+
+**Practically tested in game.** The read-only road survey logged all 380 fragments in the paused test layout. The original diagnostic script was restored and hash checked. No in-game road was marked or restricted.
+
+**Confirmed offline only.** Excluded 23 nonzero nOneWay fragments. Compared one direction for each of 36 connected lot pairs from the parking survey. Eight involved lot 28 with two entrances and were excluded. The other 28 shortest distances matched within 0.01 m at printed precision. Lots 54 and 55 remained disconnected.
+
+For lots 25 and 33 the game list and unrestricted calculation both gave 666.46 m. Marking the 20 m fragment 317 as cycle-only in memory produced the following results in both directions.
+
+| Model | Distance | Outbound start |
+|---|---:|---|
+| Registered 22 and 30 km/h bicycles | 666.46 m | 318, 317, 307, 304 |
+| Fiat 126 and unknown identifier | 786.94 m | 318, 315, 300, 313, 303, 306, 304 |
+
+Restricting fragment 346 between lots 39 and 43 instead left 89.24 m for the registered bicycle and no path for the Fiat in this reduced graph. Synthetic tests passed for a bypass, no bypass, reverse travel, unknown model, ambiguous entrance, malformed index and excluded one-way fragment.
+
+**Untested in game.** No vehicle followed a custom route. No reservation, rerouting, shortcut use or exclusion was verified under live traffic. These figures compare geometric distances only.
