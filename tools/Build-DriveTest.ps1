@@ -1,6 +1,7 @@
-param([Parameter(Mandatory)][string]$GameRoot, [switch]$Install, [switch]$Fuel)
+param([Parameter(Mandatory)][string]$GameRoot, [switch]$Install, [switch]$Fuel, [switch]$Minimum)
 $ErrorActionPreference = 'Stop'
-$id = if ($Fuel) { '1900120125' } else { '1900120124' }
+if ($Fuel -and $Minimum) { throw 'Choose either -Fuel or -Minimum.' }
+$id = if ($Minimum) { '1900120126' } elseif ($Fuel) { '1900120125' } else { '1900120124' }
 $media = Join-Path $GameRoot 'media_soviet'
 $draft = "$media/workshop_wip/3853762162"
 $base = "$draft/test_bicycle_0kw_22"
@@ -36,6 +37,17 @@ if ($Fuel) {
         Zero = @($zero)
         Both = @($tank, $zero)
         Low = @($tank, '$FUEL_CONSUMPTION_PER_SECOND 0.00001')
+    }
+}
+if ($Minimum) {
+    $manifest[4] = '$ITEM_NAME "Bicycle minimum fuel test"'
+    $tank = '$FUEL_CAPACITY 0.1'
+    $rate = '$FUEL_CONSUMPTION_PER_SECOND 0.00000001'
+    $variants = [ordered]@{
+        MinA = @($tank, '$FUEL_CONSUMPTION_PER_SECOND 0.000001')
+        MinB = @($tank, '$FUEL_CONSUMPTION_PER_SECOND 0.0000001')
+        MinC = @($tank, $rate)
+        MinD = @('$FUEL_CAPACITY 0.001', $rate)
     }
 }
 foreach ($label in $variants.Keys) {

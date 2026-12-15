@@ -393,3 +393,21 @@ The first capture started after dispatch. The shared interval from F5_T 11.53 to
 **Not supported by these settings.** Zero did not eliminate consumption. Low still refuelled and took a much larger initial fill. A larger tank alone did not change the reported capacity.
 
 **Further investigation required.** Test smaller positive rates at fixed capacity and then reduce capacity to limit initial fuel cost. Check a dealer assignment and subsequent private trips. This single depot round trip cannot establish annual refill frequency, the minimum accepted rate or whether a positive rate alone suffices.
+
+## Minimum fuel comparison on 5 kW bicycles
+
+**Practically tested and confirmed** on 1.2.0.9, Steam build 26953348. From speedfleet, one vehicle per variant plus Low completed both Inkershta transfers at fast speed. All started at 20% capacity. The installed files matched Control apart from names and fuel directives. The [measurement procedure](technical_analysis.md#minimum-fuel-comparison) uses a read-only game script. The separate minfuel save contains all five back at the original depot. The speed script was restored and its hash verified.
+
+| Model | $FUEL_CAPACITY | $FUEL_CONSUMPTION_PER_SECOND | Outbound refill | Return start → end (mL equivalent) | Return use (mL) |
+|---|---:|---:|---|---:|---:|
+| A | 0.1 | 0.000001 | Yes | 99938.92 → 99877.84 | 61.08 |
+| B | 0.1 | 0.0000001 | Yes | 99990.02 → 99980.20 | 9.82 |
+| C | 0.1 | 0.00000001 | No | 20000.00 → 20000.00 | 0.00 measured |
+| D | 0.001 | 0.00000001 | Yes | 999.34 → 998.76 | 0.58 |
+| Low reference | 0.1 | 0.00001 | Yes | 99350 → 98690 | ~660 |
+
+Three completed F5 blocks contained 45 time markers each. C held 20000.00 mL in all 130 complete C rows (44, 44 and 42). Its sampled x/z path covered approximately 372 map metres outbound and 358 back. C was already parked at depot 4 while the other four refilled. During the shared moving window from 28.35 to 41.26 in block one, A, B, C and D lost 18.55, 2.03, 0.00 and 0.18 mL respectively. Return totals include different bay positions and dispatch times. No return refill was observed.
+
+**Technically suspected.** Small per-step deductions may round away at C's larger absolute fuel amount. D consumed fuel with the same configured rate. No rounding mechanism or universal threshold has been established.
+
+**Further investigation required.** Retest C at normal speed and after reloading. Check dealer delivery and recurring citizen trips before relying on this result. The vehicle still has a 100 L equivalent tank. No fuel logic was disabled and the depot test cannot guarantee long-term independence from stations.

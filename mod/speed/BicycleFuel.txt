@@ -34,6 +34,14 @@ defineFunction(main, void)
                 if (!diff) { kind = 4; }
                 strcmp(veh.sIdent, "1900120125/bike5_low", diff);
                 if (!diff) { kind = 5; }
+                strcmp(veh.sIdent, "1900120126/bike5_mina", diff);
+                if (!diff) { kind = 6; }
+                strcmp(veh.sIdent, "1900120126/bike5_minb", diff);
+                if (!diff) { kind = 7; }
+                strcmp(veh.sIdent, "1900120126/bike5_minc", diff);
+                if (!diff) { kind = 8; }
+                strcmp(veh.sIdent, "1900120126/bike5_mind", diff);
+                if (!diff) { kind = 9; }
                 if (kind)
                 {
                     Log_PrintInfo("F5_V");
@@ -44,6 +52,7 @@ defineFunction(main, void)
                     Log_PrintInfo(value);
                     value = veh.fFuel_Current;
                     value = value * 1000;
+                    if (kind > 5) { value = value * 1000; }
                     Log_PrintInfo(value);
                     value = veh.vPosition.x;
                     Log_PrintInfo(value);
