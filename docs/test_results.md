@@ -624,3 +624,11 @@ All five complete Fiat arrivals in 180 samples used the diagonal. Slots 13 and 1
 In this disposable session only, with the ownerless Fiat still in the depot, Vehicle_Schedule_AddNewStop(61, 25, 0) produced two entries. The original waypoint stayed first. The second entry was parking lot 25, shown as a 100% unload stop in the UI. After verifying both entries, Vehicle_Schedule_RemoveStop(61, 1) restored a single entry. A fresh read matched the original waypoint flag and both building getter results. No citizen trip was edited, no vehicle was dispatched and the diagnostic draft was restored.
 
 **Further investigation required.** This does not establish that order zero always appends or that a private vehicle can process an intermediate stop without ending its trip. No model-specific diversion was achieved.
+
+### Phase A occupied Fiat control (1.2.0.9, Steam build 26953348)
+
+**Practically tested and confirmed.** In the paused disposable hubtest session, a local one-shot script checked vehicle model, slot, known owner, occupant, outside-building status, one existing destination and a valid second parking building. The occupied personal_f126 in slot 17 had current index 0 and sole target 25. Vehicle_Schedule_AddNewStop with building 33 and order 0 produced [25, 33] with current index 0. After checking both IDs the script removed index 1 in the same paused invocation. The original owner, occupant count, index 0 and sole target 25 were present afterwards. A separate WaypointRead pass confirmed the original schedule. Do not replay slot IDs across loads.
+
+Only after restoration did simulation resume. A bounded 90-frame check observed that Fiat enter 25, clear its stop and depart towards 28. No motion with an extra stop was tested. The car was already near the destination. This tests immediate schedule semantics, not an earlier route search or internal reservation state. The original diagnostic WIP was restored.
+
+**Further investigation required.** An unmodified 22 km/h bicycle targeting 25 went from an occupied road sample near the entrance to an unoccupied observation at 28 in the next sample. No sample confirmed arrival at 25. The cause is unknown. No matched start or class-specific route change was demonstrated. The offline road comparison regression suite still passes.
