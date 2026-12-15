@@ -498,3 +498,21 @@ Four ended blocks contained 169, 170, 170 and 170 readable time markers. Occasio
 **Unsupported in this workflow.** None of the six combinations preserved normal dealer procurement. Keep the personal-only baseline.
 
 **Further investigation required.** No owned hybrid was available to test a private footpath trip. A depot order does not test emergency dispatch. Whether access depends on the active assignment or a separate routing rule is unknown.
+
+## Fire engine access in Přemo (1.2.0.9, Steam build 26953348)
+
+**Practically tested and confirmed.** Save firebase preserved the original road layout. Save firepath preserved the rebuilt layout before either new dispatch. Both footpath targets appeared in the station survey. The station listed 25 buildings including both houses and the new electrical substation. The separate depot and dealer across the pedestrian link were absent. This list alone does not establish a route.
+
+The same Skd 706 RTHP (slot 81, station 49) responded to three confirmed simulated fires. Each target had three positive bFireEnabled samples. The vehicle reached each building and returned to station 49. The station target field stayed at -1 throughout. The current building field and coordinate tracks established arrival and return.
+
+| Destination | Final access | Time from common road point to arrival | Approx. sampled round trip |
+|---|---|---:|---:|
+| Brick house 51 before rebuild | Road | 5.9 s | 386 m |
+| Same brick house 51 after rebuild | Footpath | 13.0 s | 448 m |
+| Electrical substation 52 | Footpath | 10.8 s | 384 m |
+
+The outbound tracks crossed Z=3760 at X near -4371.58. Linearly interpolate the first crossing between adjacent samples, then subtract that timestamp from the first current-building match using Script_GetGameTime. All approaches used normal speed. The road control later switched to fast. Distances sum consecutive X/Z displacements from first observation through station return, including building entry shifts. Substation sample 9 was missing before the crossing. These are individual runs with different bends and lengths, so the times cannot isolate a speed penalty.
+
+The engine visibly left the road and used different branches to reach the two buildings. The return tracks followed those branches back to the main road. The substation reported no power before dispatch. Earlier requests at the separate country house did not produce a verified fire or departure, even though it appeared in the coverage list. Exclude these from routing conclusions.
+
+**Further investigation required.** These trips show final access and return. They do not establish preference when both modes are available, a maximum path length, through travel between two road networks, construction vehicle behaviour or access by privately owned bicycles. Keep emergency skills out of the dealer baseline.
