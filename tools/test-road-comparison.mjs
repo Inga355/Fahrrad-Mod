@@ -32,6 +32,16 @@ for (const bypass of [true, false]) {
     }
 }
 run(4, edges, 2)
+// Direction 2 blocks the shortcut outbound even for registered bicycles.
+const directed = edges.map(row => row.replace(/^1 0 /, '1 2 '))
+const lines = run(1, directed)
+for (let i = 0; i < lines.length; i += 3) {
+    assert.match(lines[i], /metres=30 via 0 3 2$/)
+    assert.match(lines[i+1], /metres=30 via 0 3 2$/)
+    assert.match(lines[i+2], lines[i].includes('/test_bicycle_')
+        ? /metres=20 via 2 1 0$/ : /metres=30 via 2 3 0$/)
+}
+assert.match(run(1, directed.slice(0, 3))[0], /unreachable$/)
 run('1x', edges, 2)
 run(1, [...edges, edges[0]], 2)
 console.log('Road comparison tests passed')

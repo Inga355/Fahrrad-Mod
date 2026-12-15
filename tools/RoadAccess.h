@@ -1,7 +1,7 @@
 #pragma once
 #include "BicycleRange.h"
 
-// For a known, marked two-way road. Direction and closures still apply to bicycles.
+// Check model access only after applying road direction and closures.
 inline bool allowsRoad(std::string_view model, bool cycleOnly)
 {
     return !cycleOnly || isBicycle(model);

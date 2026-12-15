@@ -72,15 +72,21 @@ int main(int argc, char** argv)
     while (std::cin >> id) {
         if (!(std::cin >> direction >> a >> b >> length >> u[0] >> u[1] >> u[2]
                        >> v[0] >> v[1] >> v[2]) || !(length > 0)) return 2;
-        if (direction != 0) continue;
+        // Inkershta control: nOneWay 2 permits hub 1 to hub 0 only.
+        // Keep other unverified direction codes out of this comparison.
+        if (direction != 0 && direction != 2) continue;
         if (id == marked) found = true;
-        if (a >= 0) doors[a].push_back(u);
-        if (b >= 0) doors[b].push_back(v);
-        graph[u].push_back({id, v, length});
+        if (direction == 0) {
+            if (a >= 0) doors[a].push_back(u);
+            if (b >= 0) doors[b].push_back(v);
+            graph[u].push_back({id, v, length});
+        } else {
+            graph.try_emplace(u); // The destination may have no outgoing roads.
+        }
         graph[v].push_back({id, u, length});
     }
     if (!std::cin.eof() || !found || doors[from].size() != 1 || doors[to].size() != 1) {
-        std::cerr << "Require a surveyed two-way fragment and two unambiguous entrances\n";
+        std::cerr << "Require a supported fragment and two unambiguous two-way entrances\n";
         return 2;
     }
     for (auto model : {"personal_f126", bicycle, speedBicycle, "unknown"}) {
