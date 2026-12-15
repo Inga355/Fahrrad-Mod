@@ -534,3 +534,16 @@ Truck 81 left automatically on resuming play. Its first observations away from s
 **Estimate.** Outbound samples 76–87 on the straight approach span about 57 m in X/Z before the building entry shift. This is a partial segment, not a measured length limit. The complete sampled round trip was about 939 m including entry shifts.
 
 **Further investigation required.** In this layout a direct pedestrian entrance enabled service despite the isolated road entrance. The two road networks remained separate for dispatch purposes. Private bicycle access and route preference with two reachable approaches remain untested. Local save fireisle preserves the pre-fire layout and firelink preserves the result.
+
+### Direct pedestrian entrance to parking (1.2.0.9, Steam build 26953348)
+
+**Practically tested and confirmed.** In firelink, isolated dealer 48 had zero parking entries and four walking destinations of type 38, the nearest at 206.92 m. The owner added lot 54 on the main road network and pedestrian links including direct access from the isolated road. The post-build layout is saved locally as parklink.
+
+| Query for lot 54 | Isolated dealer 48 | Main network dealer 44 |
+|---|---:|---:|
+| Walking distance | 56.71 m | 57.72 m |
+| Parking list distance | Absent | 57.72 m |
+
+Both post-build surveys agreed before and after advancing the simulation. Dealer 48 had six walkable lots and zero parking entries. Its staffed panel showed “Keine erreichbaren Parkplätze” with no stock. Lot 54 listed eight lots and two dealers, excluding 48. Its finished road and pedestrian entrance fragments measured 20.54 m and 20.37 m respectively. The pedestrian entrance fragment at house 53 measured 77.93 m. This refines the earlier partial track estimate without establishing a maximum.
+
+**Scope.** The new lot and paths were added together. The near-equal dealer distances provide a control for proximity. The missing connection is observable before vehicle selection. No vehicle sale or owner trip was attempted in this comparison.

@@ -1,0 +1,79 @@
+include("include/SOVIETInstructions.txt");
+
+defineVariable(Building, site);
+defineVariable(Road, segment);
+defineVariable(int, count);
+defineVariable(int, idx);
+defineVariable(int, kind);
+defineVariable(int, target);
+defineVariable(int, total);
+defineVariable(int, pos);
+defineVariable(float, distance);
+
+defineFunction(main, void)
+{
+    Script_SetUpdateFrequency(50000);
+    Log_PrintInfo("PA_BEGIN");
+    Building_GetNumberOfBuildings(count);
+    for (idx=0, idx<count & idx<160, idx=idx+1)
+    {
+        site.GetDataByIndex(idx);
+        if (site.nValidRead)
+        {
+            kind = site.nType;
+            total = site.nParkingBuildingNum;
+            Log_PrintInfo("PA_SITE");
+            Log_PrintInfo(idx);
+            Log_PrintInfo(kind);
+            Log_PrintInfo(total);
+            for (pos=0, pos<total & pos<160, pos=pos+1)
+            {
+                Building_ParkingBuilding_GetID(idx, pos, target);
+                Building_ParkingBuilding_GetDistance(idx, pos, distance);
+                Log_PrintInfo("PA_PARK");
+                Log_PrintInfo(idx);
+                Log_PrintInfo(target);
+                Log_PrintInfo(distance);
+            }
+            kind = kind - 41;
+            if (!kind)
+            {
+                total = site.nWalkingBuildingNum;
+                for (pos=0, pos<total & pos<160, pos=pos+1)
+                {
+                    Building_WalkingBuilding_GetID(idx, pos, target);
+                    Building_WalkingBuilding_GetDistance(idx, pos, distance);
+                    Log_PrintInfo("PA_WALK");
+                    Log_PrintInfo(idx);
+                    Log_PrintInfo(target);
+                    Log_PrintInfo(distance);
+                }
+            }
+        }
+    }
+    // The installed Road API uses 0 for roads and 1 for pedestrian ways.
+    for (kind=0, kind<2, kind=kind+1)
+    {
+        Road_GetNumberOfFragments(kind, total);
+        for (pos=0, pos<total & pos<512, pos=pos+1)
+        {
+            segment.GetDataByIndex(kind, pos);
+            if (segment.nValidRead & segment.bFinished)
+            {
+                idx = segment.nHub0BuildingIndex;
+                target = segment.nHub1BuildingIndex;
+                if (idx>-1 | target>-1)
+                {
+                    Log_PrintInfo("PA_EDGE");
+                    Log_PrintInfo(kind);
+                    Log_PrintInfo(idx);
+                    Log_PrintInfo(target);
+                    distance = segment.fLength;
+                    Log_PrintInfo(distance);
+                }
+            }
+        }
+    }
+    Log_PrintInfo("PA_END");
+    Script_End();
+}
