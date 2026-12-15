@@ -516,3 +516,11 @@ The outbound tracks crossed Z=3760 at X near -4371.58. Linearly interpolate the 
 The engine visibly left the road and used different branches to reach the two buildings. The return tracks followed those branches back to the main road. The substation reported no power before dispatch. Earlier requests at the separate country house did not produce a verified fire or departure, even though it appeared in the coverage list. Exclude these from routing conclusions.
 
 **Further investigation required.** These trips show final access and return. They do not establish preference when both modes are available, a maximum path length, through travel between two road networks, construction vehicle behaviour or access by privately owned bicycles. Keep emergency skills out of the dealer baseline.
+
+### Isolated road with a pedestrian link (same build)
+
+**Practically tested and confirmed.** In fireisle, Přemo brick house 4 (53) had a road entrance on the isolated depot network. The only inter-network link was a pedestrian path. Station 49 listed 25 buildings, including brick house 51 and substation 52. It omitted house 53, depot 47 and dealer 48.
+
+The vacant house had a confirmed simulated fire. All 108 readable observations showed an active fire, two or three station workers and truck 81 stationary at station 49. The game clock advanced from 1.23 to 25.21 seconds during sampling, then repeated the paused time. Manual dispatch highlighted the house in red with “Keine Straßenverbindung mit dem Bauamt.” This wording appeared in the fire station tool. It does not establish how construction vehicles route.
+
+**Interpretation.** The pedestrian link did not allow fire dispatch onto a second road network in this layout. A successful final footpath approach does not establish a general shortcut permission.
