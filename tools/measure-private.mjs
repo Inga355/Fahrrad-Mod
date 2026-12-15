@@ -26,6 +26,10 @@ for (const [run, block] of log.split('MC_BEGIN').entries()) {
         let moving = 0, span = 0, departures = 0
         for (let i=1; i<points.length; i++) {
             const p = points[i-1], q = points[i]
+            if (p.fuel !== q.fuel) {
+                console.log('fuel change', slot, 'frames', p.i+1, q.i+1, 'mL', p.fuel, q.fuel,
+                    'from', p.x, p.z, 'to', q.x, q.z)
+            }
             if (q.i !== p.i+1 || q.owner < 0 || p.owner !== q.owner) continue
             if (p.building >= 0 && q.building === -1 && q.workers > 0) departures++
             const distance = Math.hypot(q.x-p.x, q.z-p.z)

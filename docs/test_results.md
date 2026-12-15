@@ -411,3 +411,42 @@ Three completed F5 blocks contained 45 time markers each. C held 20000.00 mL in 
 **Technically suspected.** Small per-step deductions may round away at C's larger absolute fuel amount. D consumed fuel with the same configured rate. No rounding mechanism or universal threshold has been established.
 
 **Further investigation required.** Retest C at normal speed and after reloading. Check dealer delivery and recurring citizen trips before relying on this result. The vehicle still has a 100 L equivalent tank. No fuel logic was disabled and the depot test cannot guarantee long-term independence from stations.
+
+## MinC in private service and on foot
+
+**Practically tested and confirmed** on 1.2.0.9, Steam build 26953348. [Method](technical_analysis.md#minc-private-ownership-and-persistence). The stock dealer in Přemo received four 5 kW, 22 km/h MinC vehicles. When buyers were scarce, the dealer's parking criterion was relaxed from <75 to Any in the test save on 14 October 1980. All four eventually acquired an owner and moved with an occupant. The vehicle panel showed one passenger and a parking reservation. No native range or parking filter was part of this test.
+
+The first two runs contained 59 and 60 readable rows per vehicle respectively out of 60 scheduled frames each. Slot 69 moved to building 39 and slot 70 was still travelling when recording ended. Their occupied movement spanned approximately 328 and 1325 map metres respectively. Every reading was 20000.00 mL equivalent, including normal and fast travel.
+
+Saved mincstart on 21 October 1980 and reloaded through the game menu. Both assigned owner IDs matched across the recording gap. Slot 69 remained parked, slot 70 was further along with one occupant and reached building 25. Some simulation time elapsed between recording and saving. Slots 71 and 72 were still at the dealer on reload and left later. Slot 66 remained the parked depot reference. All five fuel readings matched before and after reload.
+
+### Relative movement in Přemo
+
+**Practically observed, approximate.** Distances below are map metres per real second. The vehicle values use six successive cruising intervals per setting, excluding speed changes. Normal run 1, slot 69 covered 74.83 m from game time 79.96 to 92.14. Fast run 2, slot 70 covered 213.26 m from 93.52 to 117.89. The game clock advances about twice as fast at fast speed. Thus 8.75 m per fast game second corresponds to about 17.5 m per real second.
+
+| Setting | MinC cruising | Pedestrian on level path | Cross-check |
+|---|---:|---:|---|
+| Normal | 6.1 | 35.19 m / 3.877 s ≈ 9.1 | Roadside 35.94 m / 4.158 s ≈ 8.6 |
+| Fast | 17.5 | 31.97 m / 1.305 s ≈ 24.5 | Same path, about 33 m / 1.260 s ≈ 26 |
+
+The camera stayed fixed for each pair of frames. We visually followed rightward walkers near the dealer, measured ground distances with the in-game survey tool and timed capture requests. The second fast estimate uses displacement of about 450 pixels against 439 pixels for 31.97 m on the same path. Capture latency, foot position, perspective and individual speed limit precision. These are separate short observations on different routes. The observed pedestrians outpaced MinC at both settings. The sample is too small to establish an exact scaling law or compare complete door-to-door journeys.
+
+**Technically suspected.** If cruising speed scales linearly with the cap, matching the observed dedicated path requires roughly 31–33 km/h. A separate 35 km/h trial would test for a small advantage. Acceleration, junctions and walking to parking may still dominate short trips. The cap remains 22 km/h.
+
+### Extended private run
+
+**Practically tested and confirmed.** Run 3 recorded all 180 samples per vehicle over 84 elapsed days from 21 October 1980 to 13 January 1981, mostly at fast speed. The script ended normally. Saved mincend on 14 January and verified restoration of BicycleSpeed.txt by hash. No negative fuel change was measured across the three runs. Two increases occurred.
+
+| Slot | Occupied movement after reload (km) | Fuel (L equivalent) | Observations |
+|---|---:|---|---|
+| 66 | 0 | 20 | Depot reference |
+| 69 | 0 | 20 | Stayed at parking 39 |
+| 70 | 3.25 | 20 | Parking 25, 33 and 42 |
+| 71 | 14.54 | 20 → 100 | Frames 61–62, then 9.17 km at 100 |
+| 72 | 10.43 | 20 → 100 | Frames 54–55, then 6.13 km at 100 |
+
+Distances are sums of sampled horizontal segments, excluding gaps, changes of owner ID and intervals with either endpoint unoccupied. Post-fill sums require both endpoints at 100 L. Parking types were verified with the station snapshot. Owner ID changes while parked prevent inferring a count of individual users.
+
+**Strongly supported inference.** Both increases followed approaches to gas station 19 at (−3747.77, 2706.14). The last 20 L readings were about 17 and 36 m from its centre respectively. Both vehicles reversed course, reached 100 L between samples and subsequently parked. The snapshot also identified station 21 near the earlier depot refills. The precise pump interaction and station inventory were not sampled. Budget for a possible initial 80 L refill per vehicle even with negligible running consumption.
+
+**Further investigation required.** MinC retained its fuel system. This test cannot establish indefinite independence from refuelling or behaviour without a reachable station. A smaller tank paired with a proportionally smaller positive consumption rate could reduce the initial refill expense. Check parsing, starting level and measurable draw before adopting it. The previous MinD result rules out shrinking capacity alone at the tested rate.
