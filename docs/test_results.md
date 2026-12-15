@@ -602,3 +602,9 @@ The measurement establishes branch use at lot 25. It does not establish that the
 **Confirmed offline.** Replaying the baseline survey with only the observed direction change on 307 produced 786.94 m outbound for all models. With the additional bicycle-only policy on 307 the two registered bicycles retained 666.46 m inbound and the Fiat took 786.94 m inbound. Regression tests passed including an outbound dead end, reverse access and model restrictions.
 
 **Practically tested and confirmed.** The run ended with 179 parsed time markers out of 180 requested. All five complete occupied Fiat departures from 25 used 315 then 304 (slots 14, 15, 19, 17 and 11). A sixth departure reached 315 before the observation ended. Four complete approaches used 315, as in the baseline. This is a before/after comparison of branch use, not a paired trial with identical destinations. No bicycle was observed crossing with a lot 25 record. The test verifies a stock diversion only. The game was paused and the original diagnostic draft restored.
+
+### No personal cars on the inbound bypass (1.2.0.9, Steam build 26953348)
+
+**Practically tested.** In routebase the owner placed a personal car ban towards lot 25 on the bypass beside the shopping centre. Complex traffic was enabled and the inbound one-way diagonal remained. The previous 56 m edge became 20 m (315) plus 36 m (380), both two-way. The parking list still gave 786.93 m from 25 to 33 and 666.46 m in reverse. The earlier unsigned run used simple traffic, so this is not a single-variable comparison.
+
+All five complete Fiat arrivals in 180 samples used the diagonal. Slots 13 and 15 first approached the signed junction, reversed along the outer road and then took the diagonal. Slots 16, 22 and 14 approached directly. All six complete departures used the bypass in the permitted direction. No registered bicycle was observed at 25. Route caching, bicycle exemption and per-model filtering remain unverified.

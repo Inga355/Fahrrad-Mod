@@ -20,6 +20,10 @@ for (const [run, block] of log.split('RT_BEGIN').entries()) {
             if (building >= 0) tag = 'P' + building
             else if (!people) continue
             else if (x > -3528 && x < -3500 && z > 2465 && z < 2536) tag = 'short'
+            // Detect approaches that turn back before crossing the sign on 315.
+            // The old bypass window alone can miss the turn at the junction.
+            else if (x > -3445 && x < -3424 && z > 2465 && z < 2501) tag = 'outer'
+            else if (x > -3455 && x < -3424 && z >= 2501 && z < 2522) tag = 'junction'
             else if (x > -3484 && x < -3443 && z > 2508 && z < 2541) tag = 'bypass'
             else if (x < -3540 && x > -3620 && z > 2450 && z < 2505) tag = 'common'
             if (!tag) continue
