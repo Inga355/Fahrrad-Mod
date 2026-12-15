@@ -485,3 +485,16 @@ Powers of ten above abbreviate full decimal strings in the installed files. The 
 Four ended blocks contained 169, 170, 170 and 170 readable time markers. Occasional rows were missing. The first return recording included the end of outbound travel for two vehicles. Block 4 switched to fast after the carriage arrived. The fifth block was a two-frame paused check after return. No claim of continuous observation across gaps.
 
 **Further investigation required.** Micro9 is the smallest working combination tested, not a parser limit. The API exposes tank capacity but does not confirm the stored rate. Test Micro6 first in private ownership across reload and long journeys. A repeatable 1 mL setup would already make an 80% refill less than one mL. Keep the 22 km/h baseline for a range-first trial. Consider 35 km/h if trip completion or queuing warrants it.
+
+## PathTest in Přemo, 1.2.0.9, Steam build 26953348
+
+**Practically tested and confirmed.** The isolated road served a ten-place depot and a staffed dealer. The walking overlay traced the footpath to the main network and reported 338 m to a residential building. The dealer reported no reachable parking. A second ten-place depot and a bicycle test dealer were on the main network.
+
+* All eight PathTest entries could be purchased at the main depot. The 30-frame script run read both skills in the specified order for PA, AP, PF, FP, PC and CP. See the PathTest table in technical_analysis.md.
+* The group transfer reported the first stop unreachable for P. A separate PA order returned the same error. All eight stayed at the source depot during sampling. The A control also showed a route warning.
+* With Workshop entries enabled and the same PathTest search, both dealers offered only P. The connected dealer sold one P. At sample 24 it had an owner and one occupant. Its position changed through sample 29 with the same owner.
+* The local follow-up save is pathdone. Keep WIP 1900120129 installed for that save. The diagnostic draft was restored after the run.
+
+**Unsupported in this workflow.** None of the six combinations preserved normal dealer procurement. Keep the personal-only baseline.
+
+**Further investigation required.** No owned hybrid was available to test a private footpath trip. A depot order does not test emergency dispatch. Whether access depends on the active assignment or a separate routing rule is unknown.
