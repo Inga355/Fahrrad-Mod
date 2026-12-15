@@ -1,6 +1,6 @@
-param([Parameter(Mandatory)][string]$GameRoot, [switch]$Install)
+param([Parameter(Mandatory)][string]$GameRoot, [switch]$Install, [switch]$Fuel)
 $ErrorActionPreference = 'Stop'
-$id = '1900120124'
+$id = if ($Fuel) { '1900120125' } else { '1900120124' }
 $media = Join-Path $GameRoot 'media_soviet'
 $draft = "$media/workshop_wip/3853762162"
 $base = "$draft/test_bicycle_0kw_22"
@@ -26,7 +26,19 @@ $manifest = @('$ITEM_ID ' + $id
     '$VISIBILITY 2'
     '$ITEM_NAME "Bicycle drive test"'
     '$ITEM_DESC "Local experiment. Never publish."')
-foreach ($label in 'Wire','Control') {
+$variants = [ordered]@{ Wire = $emitters; Control = @() }
+if ($Fuel) {
+    $manifest[4] = '$ITEM_NAME "Bicycle fuel test"'
+    $tank = '$FUEL_CAPACITY 0.1'
+    $zero = '$FUEL_CONSUMPTION_PER_SECOND 0'
+    $variants = [ordered]@{
+        Tank = @($tank)
+        Zero = @($zero)
+        Both = @($tank, $zero)
+        Low = @($tank, '$FUEL_CONSUMPTION_PER_SECOND 0.00001')
+    }
+}
+foreach ($label in $variants.Keys) {
     $folder = 'bike5_' + $label.ToLowerInvariant()
     Copy-Item $base "$out/$folder" -Recurse
     $definition = foreach ($line in $lines) {
@@ -34,7 +46,7 @@ foreach ($label in 'Wire','Control') {
             '$NAME_STR "Test Bicycle 0 kW 22 km/h"' { '$NAME_STR "Bike5 ' + $label + ' 22 km/h"' }
             '$MOVEMENT_POWER_KW 0' {
                 '$MOVEMENT_POWER_KW 5'
-                if ($label -eq 'Wire') { $emitters }
+                $variants[$label]
             }
             default { $line }
         }

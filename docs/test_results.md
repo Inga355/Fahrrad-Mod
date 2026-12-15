@@ -375,3 +375,21 @@ The two Wire positions were unchanged from purchase. The dealer Control moved ap
 **Not supported in this setup.** Adding the two stock trolleybus emitters does not provide usable private travel on this ordinary road network. The original 0 kW model has a different electric flag. A voltage dial alone cannot establish propulsion type.
 
 **Further investigation required.** A requirement for trolley infrastructure is consistent with the depot exclusion and route warnings. No electrified comparison route was built. The precise failing route check remains unknown. Keep Wire experimental and use speedfleet for further work. The temporary measurement script was restored.
+
+## Bike5 fuel overrides
+
+**Practically tested and confirmed** on 1.2.0.9, Steam build 26953348. Starting from speedfleet, five new personal road vehicles completed both Inkershta depot transfers at fast game speed. All used 5 kW and a 22 km/h cap. Installed definitions differed only by name and the two directives below. The local fueltest checkpoint contains all five back at the original depot. Three complete F5 captures were recorded after correcting an integer sleep argument. The regular measurement script was restored.
+
+| Model | $FUEL_CAPACITY | $FUEL_CONSUMPTION_PER_SECOND | Reported tank (L equivalent) | Outbound moving window (L used) | Return start → end (L) | Return use (L) |
+|---|---:|---:|---:|---:|---:|---:|
+| Control | absent | absent | 26 | 0.70 | 24.53 → 23.04 | 1.49 |
+| Tank | 0.1 | absent | 26 | 0.70 | 24.50 → 23.01 | 1.49 |
+| Zero | absent | 0 | 26 | 0.70 | 24.48 → 22.95 | 1.53 |
+| Both | 0.1 | 0 | 26 | 0.70 | 24.43 → 23.05 | 1.38 |
+| Low | 0.1 | 0.00001 | 100 | 0.30 | 99.36 → 98.73 | 0.63 |
+
+The first capture started after dispatch. The shared interval from F5_T 11.53 to 32.63 precedes refuelling. All five positions changed. The second capture shows all five refilling, including Low from 18.58 to 99.98 between 4.26 and 6.33. No exact search threshold was measured. The third capture covers the complete return from 0.00 to 91.30 without refill. Departures and parking slots varied. Low used about 58% less fuel than Control on this return and lost 0.63% of capacity versus 5.73%.
+
+**Not supported by these settings.** Zero did not eliminate consumption. Low still refuelled and took a much larger initial fill. A larger tank alone did not change the reported capacity.
+
+**Further investigation required.** Test smaller positive rates at fixed capacity and then reduce capacity to limit initial fuel cost. Check a dealer assignment and subsequent private trips. This single depot round trip cannot establish annual refill frequency, the minimum accepted rate or whether a positive rate alone suffices.
