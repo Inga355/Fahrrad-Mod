@@ -1,0 +1,55 @@
+include("include/SOVIETInstructions.txt");
+
+defineVariable(Building, site);
+defineVariable(GameSetting, settings);
+defineVariable(int, count);
+defineVariable(int, idx);
+defineVariable(int, kind);
+defineVariable(int, flag);
+defineVariable(int, targets);
+defineVariable(int, pos);
+defineVariable(float, value);
+
+defineFunction(main, void)
+{
+    Script_SetUpdateFrequency(50000);
+    settings.GetCurrentGameSettigns();
+    flag = settings.FiresEnabled;
+    Log_PrintInfo("DS_FIRES");
+    Log_PrintInfo(flag);
+    Building_GetNumberOfBuildings(count);
+    for (idx=0, idx<count & idx<160, idx=idx+1)
+    {
+        site.GetDataByIndex(idx);
+        if (site.nValidRead)
+        {
+            kind = site.nType;
+            Log_PrintInfo("DS_SITE");
+            Log_PrintInfo(idx);
+            Log_PrintInfo(kind);
+            flag = site.nWorkersNum;
+            Log_PrintInfo(flag);
+            value = site.vPosition.x;
+            Log_PrintInfo(value);
+            value = site.vPosition.z;
+            Log_PrintInfo(value);
+            flag = kind - 26;
+            if (!flag)
+            {
+                Script_EnterCriticalSection();
+                Building_GetTargetNumForFirestations(idx, targets);
+                Log_PrintInfo("DS_COVER");
+                Log_PrintInfo(idx);
+                Log_PrintInfo(targets);
+                for (pos=0, pos<targets & pos<160, pos=pos+1)
+                {
+                    Building_GetPathsBuildingIndex(pos, flag);
+                    Log_PrintInfo(flag);
+                }
+                Script_LeaveCriticalSection();
+            }
+        }
+    }
+    Log_PrintInfo("DS_END");
+    Script_End();
+}

@@ -1,0 +1,88 @@
+include("include/SOVIETInstructions.txt");
+
+defineVariable(Vehicle, veh);
+defineVariable(int, count);
+defineVariable(int, idx);
+defineVariable(int, diff);
+defineVariable(int, kind);
+defineVariable(int, sample);
+defineVariable(int, location);
+defineVariable(float, value);
+
+defineFunction(main, void)
+{
+    Script_SetUpdateFrequency(50000);
+    Log_PrintInfo("SC_BEGIN");
+    for (sample=0, sample<170, sample=sample+1)
+    {
+        Log_PrintInfo("SC_T");
+        Script_GetTime(value);
+        Log_PrintInfo(value);
+        Script_GetGameTime(value);
+        Log_PrintInfo(value);
+        Vehicle_GetNumberOfVehicles(count);
+        for (idx=56, idx<count & idx<80, idx=idx+1)
+        {
+            veh.GetDataByIndex(idx);
+            if (veh.nValidRead)
+            {
+                kind = 0;
+                strcmp(veh.sIdent, "1900120127/bike5_tank3", diff);
+                if (!diff) { kind = 3; }
+                strcmp(veh.sIdent, "1900120127/bike5_tank4", diff);
+                if (!diff) { kind = 4; }
+                strcmp(veh.sIdent, "1900120127/bike5_tank5", diff);
+                if (!diff) { kind = 5; }
+                strcmp(veh.sIdent, "1900120127/bike5_tank6", diff);
+                if (!diff) { kind = 6; }
+                strcmp(veh.sIdent, "1900120128/bike5_micro6", diff);
+                if (!diff) { kind = 16; }
+                strcmp(veh.sIdent, "1900120128/bike5_micro7", diff);
+                if (!diff) { kind = 17; }
+                strcmp(veh.sIdent, "1900120128/bike5_micro8", diff);
+                if (!diff) { kind = 18; }
+                strcmp(veh.sIdent, "1900120128/bike5_micro9", diff);
+                if (!diff) { kind = 19; }
+                strcmp(veh.sIdent, "1900120126/bike5_minc", diff);
+                if (!diff) { kind = 22; }
+                strcmp(veh.sIdent, "1900120127/bike5_pace35", diff);
+                if (!diff) { kind = 35; }
+                strcmp(veh.sIdent, "1900120127/bike5_pace40", diff);
+                if (!diff) { kind = 40; }
+                strcmp(veh.sIdent, "1900120127/bike5_pace45", diff);
+                if (!diff) { kind = 45; }
+                strcmp(veh.sIdent, "DLC3_personal_for_t", diff);
+                if (!diff) { kind = 50; }
+                strcmp(veh.sIdent, "DLC3_h_bus1", diff);
+                if (!diff) { kind = 90; }
+                if (kind)
+                {
+                    Log_PrintInfo("SC_V");
+                    Log_PrintInfo(kind);
+                    Log_PrintInfo(idx);
+                    location = veh.nBuilding_CurrentID;
+                    Log_PrintInfo(location);
+                    value = veh.vPosition.x;
+                    Log_PrintInfo(value);
+                    value = veh.vPosition.z;
+                    Log_PrintInfo(value);
+                    value = veh.fType_FuelCapacity;
+                    value = value * 1000;
+                    value = value * 1000;
+                    if (kind > 15 & kind < 20) { value = value * 1000; }
+                    Log_PrintInfo(value);
+                    if (veh.fType_FuelCapacity > 0.0)
+                    {
+                        value = veh.fFuel_Current;
+                        value = value / veh.fType_FuelCapacity;
+                        value = value * 1000000;
+                    }
+                    Log_PrintInfo(value);
+                }
+            }
+        }
+        Script_Sleep(0.5);
+    }
+    Log_PrintInfo("SC_END");
+    Script_End();
+}

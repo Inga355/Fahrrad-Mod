@@ -1,0 +1,76 @@
+include("include/SOVIETInstructions.txt");
+
+defineVariable(int, sample);
+defineVariable(int, personLimit);
+defineVariable(int, idx);
+defineVariable(int, count);
+defineVariable(int, kind);
+defineVariable(int, diff);
+defineVariable(float, wall);
+defineVariable(float, sim);
+defineVariable(float, px);
+defineVariable(float, pz);
+defineVariable(Vehicle, veh);
+defineVariable(Person, citizen);
+
+defineFunction(main, void)
+{
+    // Set to 340 only for exploratory person samples in the local test area.
+    personLimit = 0;
+    Script_SetUpdateFrequency(50000);
+    Log_PrintInfo("SB_BEGIN");
+    for (sample=0, sample<125, sample=sample+1)
+    {
+        Script_GetTime(wall);
+        Script_GetGameTime(sim);
+        Log_PrintInfo("SB_T");
+        Log_PrintInfo(wall);
+        Log_PrintInfo(sim);
+        Vehicle_GetNumberOfVehicles(count);
+        for (idx=56, idx<count & idx<64, idx=idx+1)
+        {
+            veh.GetDataByIndex(idx);
+            if (veh.nValidRead)
+            {
+                kind = 0;
+                strcmp(veh.sIdent, "personal_f126", diff);
+                if (!diff) { kind = 95; }
+                strcmp(veh.sIdent, "3853762162/test_bicycle_0kw_22", diff);
+                if (!diff) { kind = 22; }
+                strcmp(veh.sIdent, "3853762162/test_bicycle_0kw_25", diff);
+                if (!diff) { kind = 25; }
+                strcmp(veh.sIdent, "1900120123/test_bicycle_0kw_30", diff);
+                if (!diff) { kind = 30; }
+                strcmp(veh.sIdent, "DLC3_h_bus1", diff);
+                if (!diff) { kind = 1; }
+                px = veh.vPosition.x;
+                pz = veh.vPosition.z;
+                Log_PrintInfo("SB_V");
+                Log_PrintInfo(idx);
+                Log_PrintInfo(kind);
+                Log_PrintInfo(px);
+                Log_PrintInfo(pz);
+            }
+        }
+        Person_GetNumberOfPeople(count);
+        for (idx=0, idx<count & idx<personLimit, idx=idx+1)
+        {
+            citizen.GetDataByIndex(idx);
+            if (citizen.nValidRead)
+            {
+                px = citizen.vPosition.x;
+                pz = citizen.vPosition.z;
+                if (px>-4500 & px<-3000 & pz>2200 & pz<4000)
+                {
+                    Log_PrintInfo("SB_P");
+                    Log_PrintInfo(idx);
+                    Log_PrintInfo(px);
+                    Log_PrintInfo(pz);
+                }
+            }
+        }
+        Script_Sleep(0.5);
+    }
+    Log_PrintInfo("SB_END");
+    Script_End();
+}

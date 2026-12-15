@@ -1,0 +1,71 @@
+include("include/SOVIETInstructions.txt");
+defineVariable(Vehicle, veh);
+defineVariable(int, count);
+defineVariable(int, idx);
+defineVariable(int, flag);
+defineVariable(int, sample);
+defineVariable(int, kind);
+defineVariable(int, first);
+defineVariable(int, dest);
+defineVariable(float, value);
+
+defineFunction(main, void)
+{
+    Script_SetUpdateFrequency(50000);
+    first = 0;
+    Log_PrintInfo("PAIR_BEGIN");
+    for (sample=0, sample<110, sample=sample+1)
+    {
+        Script_GetGameTime(value);
+        Log_PrintInfo("PAIR_T");
+        Log_PrintInfo(value);
+        Vehicle_GetNumberOfVehicles(count);
+        for (idx=0, idx<count & idx<160, idx=idx+1)
+        {
+            veh.GetDataByIndex(idx);
+            if (veh.nValidRead)
+            {
+                flag = veh.nSkill[0];
+                flag = flag - 33;
+                if (veh.nPersonalCar_OwnerID<0) { flag = 1; }
+                if (!flag)
+                {
+                    kind = 0;
+                    strcmp(veh.sIdent, "personal_f126", flag);
+                    if (!flag) { kind = 1; }
+                    strcmp(veh.sIdent, "3853762162/test_bicycle_0kw_22", flag);
+                    if (!flag) { kind = 2; }
+                    strcmp(veh.sIdent, "1900120123/test_bicycle_0kw_30", flag);
+                    if (!flag) { kind = 3; }
+                    if (kind)
+                    {
+                        Log_PrintInfo("PAIR_V");
+                        Log_PrintInfo(idx);
+                        Log_PrintInfo(kind);
+                        flag = veh.nPersonalCar_OwnerID;
+                        Log_PrintInfo(flag);
+                        flag = veh.nWorkers;
+                        Log_PrintInfo(flag);
+                        flag = veh.nBuilding_CurrentID;
+                        Log_PrintInfo(flag);
+                        flag = veh.nSchedule_MovementBuildingNum;
+                        Log_PrintInfo(flag);
+                        dest = -1;
+                        if (flag>0)
+                        {
+                            Vehicle_Schedule_StationGetBuildingID(idx, first, dest);
+                        }
+                        Log_PrintInfo(dest);
+                        value = veh.vPosition.x;
+                        Log_PrintInfo(value);
+                        value = veh.vPosition.z;
+                        Log_PrintInfo(value);
+                    }
+                }
+            }
+        }
+        Script_Sleep(0.8);
+    }
+    Log_PrintInfo("PAIR_END");
+    Script_End();
+}
