@@ -214,7 +214,7 @@ void household(Address person, int stage, int mode)
         parentAge = -1;
     char model[128]{};
     bool known = vehicle && read(pointer(vehicle + 0x1748) + 0x200, model);
-    unsigned group = known && !strncmp(model, bicycle, sizeof model) ? 2 : unsigned(vehicle != 0);
+    unsigned group = known && memchr(model, 0, sizeof model) && isBicycle(model) ? 2 : unsigned(vehicle != 0);
     if (++samples[stage][group] > 48)
         return;
     printf("school=%s mode=%d age=%.3f level=%.3f linked_age=%.3f model=%.127s\n",
@@ -625,7 +625,7 @@ void finalCandidate(CONTEXT &c)
     Address home = pointer(v + 0x4f8);
     int homeId{};
     bool known = parking(home, homeId);
-    float metres = combined && !strcmp(model, bicycle) && known
+    float metres = combined && isBicycle(model) && known
         ? route(pointer(v + 0x4f0), c.Rdx) : -1;
     bool skip = (!combined || known) && rejectParking(model, rack, home == c.Rdx, metres);
     if (skip) c.Rip = base + finalNext;
@@ -660,7 +660,7 @@ void observe(int site, CONTEXT &c)
         static unsigned samples[2]{};
         if (!read(pointer(c.Rcx + 0x1748) + 0x200, model) || !memchr(model, 0, sizeof model))
             return;
-        bool bike = !strcmp(model, bicycle);
+        bool bike = isBicycle(model);
         if ((!bike && strcmp(model, "personal_f126")) ||
             !read(pointer(c.Rcx + 0x4f0), from) || !read(c.Rdx, to) ||
             !read(pointer(c.Rcx + 0x4f8), reserved))
@@ -740,7 +740,7 @@ void observe(int site, CONTEXT &c)
     Address reserved = pointer(vehicle + 0x4f8);
     if (!read(reserved, home))
         home = -1;
-    if (tripTest && !strcmp(model, bicycle))
+    if (tripTest && isBicycle(model))
         activateAway(track(vehicle, c.R8, reserved), c.R8, reserved);
     bool skip = outsideBicycleRange(model, metres, to, home);
     if (rackMode)
@@ -767,7 +767,7 @@ void observe(int site, CONTEXT &c)
                from, to, home, metres, redirect ? "skip" : "stock");
         return;
     }
-    const char *decision = strcmp(model, bicycle)
+    const char *decision = !isBicycle(model)
                                ? "other-model"
                                : (home < 0 || to < 0 ? "unknown" : to == home ? "possible-return"
                                   : skip ? "over" : "within");
@@ -821,7 +821,7 @@ bool skipCatalog(const CONTEXT &c)
     }
     bool skip = rejectDealerSale(dealer, model);
     static std::set<std::tuple<int, bool, bool>> seen;
-    if (seen.size() < 64 && seen.emplace(id, skip, !strcmp(model, bicycle)).second)
+    if (seen.size() < 64 && seen.emplace(id, skip, isBicycle(model)).second)
         printf("catalog building=%d definition=%s example=%s action=%s\n",
                id, dealer, model, skip ? "skip" : "stock");
     return skip;

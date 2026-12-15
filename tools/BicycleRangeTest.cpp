@@ -8,6 +8,13 @@ int main()
     assert(rejectDealerSale(dealer, "personal_f126"));
     assert(rejectDealerSale(dealer, "3853762162/test_bicycle_0kw"));
     assert(!rejectDealerSale(dealer, bicycle));
+    assert(!rejectDealerSale(dealer, speedBicycle));
+    assert(!isBicycle("1900120123/test_bicycle_0kw_30x"));
+    assert(!isBicycle("3853762162/test_bicycle_0kw_30"));
+    assert(!rejectParking(speedBicycle, true, false, 1200));
+    assert(rejectParking(speedBicycle, false, false, 1201));
+    assert(!rejectParking(speedBicycle, true, true, 1800));
+    assert(outsideBicycleRange(speedBicycle, 1300, 1, 2));
     assert(!rejectDealerSale(dealer, ""));
     assert(!rejectDealerSale("cardealer", "personal_f126"));
     assert(!rejectDealerSale("cardealer", bicycle));

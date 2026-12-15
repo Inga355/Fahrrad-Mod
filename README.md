@@ -4,11 +4,13 @@ Technical proof of concept for Workers & Resources: Soviet Republic. Test Bicycl
 
 Use **Test Bicycle 0 kW 22 km/h** (`test_bicycle_0kw_22`) for development. It uses stock trip selection unless the optional Windows range prototype is running.
 
+See the [matched speed experiment](docs/test_results.md#matched-depot-speed-test) for the separate 30 km/h fixture, stock script and comparison with the horse carriage and Fiat. The 22 km/h model remains the control.
+
 ## Run the combined dealer, rack and 1,200 m experiment
 
 Build ParkingProbe below. Load a disposable save in Steam and pause. From the repository root run `.\tools\Start-BicycleRange.ps1` in PowerShell, wait for attachment and resume play. The equivalent manual command is `out\ParkingProbe.exe PID 0 --unified`. The launcher now runs until stopped or the game exits. Use `-Seconds 300` for a timed test. Keep the console open. Stop with Ctrl+C and wait for detachment. Stock selection resumes on detach. Trips already chosen can persist.
 
-Only `3853762162/test_bicycle_0kw_22` is registered. Each recognized search compares the stored road length from the current lot with 1,200 m. Longer candidates are skipped unless the destination matches the tentative reserved lot or required context is missing. This is a per-leg rule. A [1,680.59 m reserved return](docs/test_results.md#confirmed-long-return) completed with the filter active. Chained trips can still lead far from home. A later parking choice can also differ from the early candidate. Combined mode checks final ranking again when the directional link is readable. Manual --limit retains the older range-only experiment. No loader, installation or save conversion is required. Debugger overhead makes this a test tool. See [live evidence and limits](docs/test_results.md#active-bicycle-range-filter).
+The current build recognizes `3853762162/test_bicycle_0kw_22` and the optional `1900120123/test_bicycle_0kw_30`. Each recognized search compares the stored road length from the current lot with 1,200 m. Longer candidates are skipped unless the destination matches the tentative reserved lot or required context is missing. This is a per-leg rule. A [1,680.59 m reserved return](docs/test_results.md#confirmed-long-return) completed with the filter active. Chained trips can still lead far from home. A later parking choice can also differ from the early candidate. Combined mode checks final ranking again when the directional link is readable. Manual --limit retains the older range-only experiment. No loader, installation or save conversion is required. Debugger overhead makes this a test tool. See [live evidence and limits](docs/test_results.md#active-bicycle-range-filter).
 
 ### Optional local rack fixture
 
@@ -27,7 +29,7 @@ Rebuild ParkingProbe and use the same combined launcher. Only the registered bic
 ### Bicycle dealer purchase test
 
 1. Start the default launcher as described above with purchase dialogs closed.
-2. Resume normal speed. Open ruble purchases at Test Bicycle Dealer and enable **Workshop objects**. Only Test Bicycle 0 kW 22 km/h should appear when eligible. With Workshop disabled the list can be empty. Stop before buying if cars appear.
+2. Resume normal speed. Open ruble purchases at Test Bicycle Dealer and enable **Workshop objects**. Expect only the eligible 22 and 30 km/h models. The second model has only been checked offline with this filter. With Workshop disabled the list can be empty. Stop before buying if cars appear.
 3. Check an ordinary dealer for stock cars. No helper change or pause is needed between purchases and trips.
 
 The observed game threads have different roles. Recheck on each setup. See [unified test results](docs/test_results.md#unified-session). Legacy `--combined` omits purchase filtering. Legacy `-PausedShopping` is for paused diagnostics only.
@@ -97,7 +99,7 @@ Replace PID with the running game's numeric process ID. Load a disposable save f
 
 Timed runs accept 1–1800 seconds. Only `--unified` also accepts 0 for no timer. Stop with Ctrl+C or create an empty `ParkingProbe.stop` in the launch directory. Wait for `Detached.` before closing the terminal. Remove the marker before reuse. Avoid forced termination. If cleanup fails, restart the game from the disposable save before retrying. Revalidate every offset on a new build.
 
-Output is console-only. Up to 256 distinct candidate rows are printed, with aggregate counts including repeats. Only the exact local 22 km/h model receives a trial classification. Treat possible home matches as provisional. An observed candidate may fail later game checks.
+Output is console-only. Up to 256 distinct candidate rows are printed, with aggregate counts including repeats. Each exact registered model receives a trial classification. Treat possible home matches as provisional. An observed candidate may fail later game checks.
 
 Append `--education` to replace site 1 with the education age check while keeping sites 2 and 3 and the prerequisite counter. This mode reports up to 64 linked vehicle samples and counts all tier 1 checks and early exits. Match rounded ages, education and vehicle against the open citizen panels. The probe reads no names. For ages above 6 through 15 with education below 1, it also samples the prerequisite and site 2, capped at 48 rows per stage and vehicle presence category. See the [household test](docs/test_results.md#education-age-check) and [confirmed site 2 observations](docs/test_results.md#live-education-parking-search).
 
@@ -126,4 +128,4 @@ Use the same build and disposable-save precautions as above. These two modes run
 3. Offer the registered bicycle and a stock Fiat through a staffed dealer. Keep an ordinary alternative available. Check the selected home, actual arrival and visits from other lots. A skip reports an attempted rejection. The final counters verify redirects. Stock means the game still decides.
 4. Pause before detaching. Future choices revert immediately. Earlier reservations and trips survive. Reload a clean disposable baseline for a fresh comparison.
 
-Only the registered 22 km/h bicycle is eligible for new assignments at the selected lot on the covered paths. Ordinary lots remain available to both. Existing home returns are protected. Manual purchases, transfers and other paths may bypass the experiment. No persistent building marker or custom geometry is installed. See [parking evidence](docs/test_results.md#bicycle-only-parking) and [implementation limits](docs/technical_analysis.md#parking-access).
+Only registered bicycles are eligible for new assignments at the selected lot on the covered paths. Ordinary lots remain available to both. Existing home returns are protected. Manual purchases, transfers and other paths may bypass the experiment. No persistent building marker or custom geometry is installed. See [parking evidence](docs/test_results.md#bicycle-only-parking) and [implementation limits](docs/technical_analysis.md#parking-access).

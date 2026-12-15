@@ -338,3 +338,24 @@ The helper detached normally after 2,080 candidate checks, zero unresolved conte
 All three retained offers reached the common exit. No unresolved contexts were counted. These are candidate checks, not unique trips. Mixed stock rejection was tested separately in the earlier dealer experiment.
 
 After rebuilding, the untimed default launcher repeated the bicycle-only list (896 checks, 895 skips), both early searches and final ranking. Both sessions detached normally via the stop marker. **Further investigation required** for extended runtime, repeated game restarts, load transitions and different thread scheduling.
+
+## Matched depot speed test
+
+**Practically tested and confirmed** on 1.2.0.9, Steam build 26953348, 2026-12-15. The isolated speedbase checkpoint precedes the purchase of five 30 km/h bicycles at the normal Přemo dealer. The mixed private fleet is saved in speedmix. The speedfleet checkpoint contains both transfer groups. No native filter ran during timing. The 30 km/h draft retained 0 kW and 0.02 t. The stock two-horse passenger carriage was available in this save despite its historical dates. Its purchase panel displayed 19 km/h, 4 kW and 20 passengers.
+
+One pass per vehicle per setting, same direction on the same straight after the Inkershta depot exit. Times are interpolated between script samples about 0.51 s apart. Hundredths identify the calculation, not measurement accuracy. The ratio uses unscaled script seconds. Script game time advanced at 1x and 2x respectively.
+
+| Vehicle | Normal seconds | Fast seconds | Fast game seconds | Speed ratio |
+|---|---:|---:|---:|---:|
+| Test Bicycle 22 | 21.15 | 7.25 | 14.51 | 2.92 |
+| Test Bicycle 30 | 21.03 | 7.23 | 14.45 | 2.91 |
+| Horse carriage | 11.99 | 4.11 | 8.22 | 2.92 |
+| F 126p | 6.83 | 2.28 | 4.55 | 3.00 |
+
+The section spans about 68 map metres. At normal speed the bicycles averaged about 3.2 m/s each. Their early intervals were near 2.5 m/s and their late intervals near 4 m/s. The Fiat slowed behind traffic. These are empty transfers in traffic, not top speeds or full citizen journeys. Different vehicles were used for the second batch. The difference between bicycles is smaller than one sampling interval. No meaningful advantage was established here.
+
+**Technically suspected.** Acceleration after leaving the depot dominates this section. Isolate that effect next by comparing the existing 1 kW control and the 0 kW model at the same cap, with single departures and a longer straight. The fuel-consuming control is for diagnosis only.
+
+**Further investigation required.** Person samples at both settings produced no reliable continuous walking track. Many positions were outside the town, stationary or shared. The last capture lacked an end marker. Do not infer a pedestrian speed or relative scaling from vehicle data. For an independent check, use a straight gravel path beside two surveyed landmarks, keep the camera fixed, follow one visibly walking adult between both marks and time at least three uninterrupted crossings per setting. Record path length, direction and elapsed real seconds. Exclude queueing, parking and boarding. Compare distance divided by elapsed time on the same surface. [Footpath surface differences](https://wiki.hoodedhorse.com/Workers_Resources_Soviet_Republic/Footpaths).
+
+The initial experimental script used an array for log output and a critical section. Its log contained repeated single characters and the game exited. Cause unresolved. After restarting from speedbase, scalar logging without a critical section completed both transfer batches. No repeated game exit was observed. Use disposable saves. The rebuilt optional dealer/range/parking helper passed local policy assertions for both variants. Live enforcement for the 30 km/h variant remains untested.
