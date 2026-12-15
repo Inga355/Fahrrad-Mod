@@ -584,3 +584,13 @@ For lots 25 and 33 the game list and unrestricted calculation both gave 666.46 m
 Restricting fragment 346 between lots 39 and 43 instead left 89.24 m for the registered bicycle and no path for the Fiat in this reduced graph. Synthetic tests passed for a bypass, no bypass, reverse travel, unknown model, ambiguous entrance, malformed index and excluded one-way fragment.
 
 **Untested in game.** No vehicle followed a custom route. No reservation, rerouting, shortcut use or exclusion was verified under live traffic. These figures compare geometric distances only.
+
+### Inkershta branch baseline (1.2.0.9, Steam build 26953348)
+
+**Practically tested and confirmed.** In parkpair with simple traffic, 180 sampling iterations at fast speed captured five occupied Fiat departures from lot 25 across the diagonal (fragment 307) and then the shared road (304). Slots 11, 22, 41, 13 and 43 each had at least two interior diagonal observations in order. Four approaches from the shared road used the longer branch (315) into 25. Slots 13 and 43 each showed both sequences. Two additional arrivals started within the bypass and were excluded from the complete approach count.
+
+The measurement establishes branch use at lot 25. It does not establish that these were trips to or from lot 33. No registered bicycle crossing with a lot 25 observation was captured. A distance match in the offline graph does not establish the branch selected in each direction. The pre-control copy is routebase.
+
+**Practically tested and confirmed.** After the one-way tool rejected the change as unfinished, a paused status probe in routebase read bFinished=1, bBlueprint=0, bConstructionActive=0, nLevel=1, nSubLevel=0 and nOneWay=0 on the 93.69 m fragment 307. The 20 m connector 317 also reported finished and two-way. The parking list still gave 666.46 m for both 25 to 33 and 33 to 25. The reason for the tool message remains unresolved. This attempt is not a diversion test.
+
+**Practically tested offline.** The road comparison regression suite passed. Replaying the original survey with 25 33 307 instead of 25 33 317 gave the same paths for this pair. Both registered models retained 666.46 m via 307. The Fiat and unknown model used 786.94 m via 315, adding 120.48 m. These are geometric predictions. The observed Fiat approaches already demonstrate why the shortest distance alone is insufficient to identify an actual route.
