@@ -286,3 +286,20 @@ Output gives code, slot, rows, first and last building, rounded sampled distance
 **Unsupported through the reviewed interfaces.** No independent private vehicle switch for footpath access or lateral lane placement was found in the installed script API, the [vehicle guide](https://steamcommunity.com/sharedfiles/filedetails/?id=1861143159) or the base and DLC3 vehicle directives reviewed. A mesh offset alone would leave routing and following behaviour unverified. No emergency skill was applied to the bicycle.
 
 **Further investigation required.** Test an isolated parallel road with parking at both ends within walking distance of destinations. Physically separating the road network could limit interference. Test delivery, refuelling and access by ordinary cars before treating it as bicycle-only. Measure blocked time and completed citizen trips over 1.2 km before deciding on a new network.
+
+### PathTest reproduction (1.2.0.9, Steam build 26953348)
+
+Run `./tools/Build-PathTest.ps1 -GameRoot $root -Install` once with the local Micro6 draft from `Build-DriveTest.ps1 -Micro -Install` already present. The builder refuses existing outputs. It creates private WIP 1900120129 using the same single-seat 22 km/h, 5 kW road vehicle for all eight entries. Keep the donor assets, owner and test saves local. Reload a disposable save before searching for PathTest.
+
+| Symbol | Directive | Installed script skill ID |
+|---|---|---|
+| P | $SKILL_PERSONAL 1 | 33 |
+| A | $SKILL_AMBULANCE 1 | 30 |
+| F | $SKILL_FIRETRUCK 6 | 31 |
+| C | $SKILL_POLICECAR 1 | 36 |
+
+P and A are controls. PA, AP, PF, FP, PC and CP specify both skills in the indicated order. Values follow installed vehicle definitions. The three nSkill slots in media_soviet/scripts/SOVIETInstructions.txt allow checking what the game retained. A skill alone does not establish routing permission.
+
+Use two empty depots on disconnected roads linked by one pedestrian path. Check depot transfer separately from private ownership. Put a dealer on the isolated side and free residential parking on the main side. Compare equivalent dealer stock with a road connection. Check actual travel and owner retention separately from list visibility. An emergency dispatch to a footpath-only destination would be a stronger positive control than a depot order.
+
+Temporarily use mod/speed/BicyclePath.txt as BicycleSpeed.txt in the local 1900120122 diagnostic draft. Back up the original first and restore after the run. The script reads up to 160 slots for 30 samples spaced by two-second sleeps. Run `node tools/measure-path.mjs "$root/log.html" --all` before restarting the game. Omit --all for state changes only. Fields include slot, three skills, owner, workers, current building, station target and X/Z. A station target may be unset for private trips. Keep raw logs local.
