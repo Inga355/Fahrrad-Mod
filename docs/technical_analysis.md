@@ -321,9 +321,11 @@ Temporarily use mod/speed/ParkingAccess.txt in the local diagnostic draft as des
 The installed media_soviet/scripts/SOVIETInstructions.txt defines these separate queries.
 
 * SITE gives building index, type and nParkingBuildingNum. PARK uses Building_ParkingBuilding_GetID and Building_ParkingBuilding_GetDistance. Entries include dealers (41) as well as lots (38). Count targets by type.
-* WALK uses Building_WalkingBuilding_GetID and Building_WalkingBuilding_GetDistance for dealers. Both list outputs give source, target and distance in metres.
+* WALK uses Building_WalkingBuilding_GetID and Building_WalkingBuilding_GetDistance for dealers and parking lots. Both list outputs give source, target and distance in metres.
 * EDGE uses Road_GetNumberOfFragments and Road.GetDataByIndex for finished road (0) and pedestrian (1) fragments with a building endpoint. Read both hub building indices and fLength. A fragment length is distinct from a list distance.
 
 **Unsupported through the inspected script API.** Building_GetTargetNumForFirestations enumerates service targets. It takes no vehicle identity. Vehicle.GetDataByIndex exposes nSkill and nPersonalCar_OwnerID for inspection. No reviewed instruction adds an accessible parking destination for one model or asks the personal car router to use a pedestrian approach. The current parking filter can reject existing candidates only. Adding a missing candidate alone would leave route execution and the return trip unverified.
 
-**Further investigation required.** In a copy of parklink add a single road-connected lot on the isolated side. Verify the isolated dealer sees it. Compare both directions between lots and check whether either lot sees the other across the existing pedestrian link. Keep the personal-only model and verify owner, arrival and return separately if a usable connection exists.
+**Practically tested and confirmed.** The parkpair survey found bidirectional walking access between lots without a corresponding parking connection. See the paired lot results in test_results.md.
+
+**Further investigation required.** Keep the personal-only model. A separate road serving both lots and the dealer could preserve private routing while avoiding through traffic on the main network. Test actual allocation, ownership, outbound travel and return before adopting this layout. A disconnected road still needs a way to supply the dealer.

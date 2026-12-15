@@ -547,3 +547,17 @@ Truck 81 left automatically on resuming play. Its first observations away from s
 Both post-build surveys agreed before and after advancing the simulation. Dealer 48 had six walkable lots and zero parking entries. Its staffed panel showed “Keine erreichbaren Parkplätze” with no stock. Lot 54 listed eight lots and two dealers, excluding 48. Its finished road and pedestrian entrance fragments measured 20.54 m and 20.37 m respectively. The pedestrian entrance fragment at house 53 measured 77.93 m. This refines the earlier partial track estimate without establishing a maximum.
 
 **Scope.** The new lot and paths were added together. The near-equal dealer distances provide a control for proximity. The missing connection is observable before vehicle selection. No vehicle sale or owner trip was attempted in this comparison.
+
+### Paired lots across a pedestrian link (1.2.0.9, Steam build 26953348)
+
+**Practically tested and confirmed.** Starting from parklink, the owner added lot 55 on the isolated road beside dealer 48. The post-build layout is saved locally as parkpair. Two completed ParkingAccess surveys, separated by normal simulation time, agreed in both directions.
+
+| Pair | WALK each way | PARK each way |
+|---|---:|---:|
+| Main lot 54 and isolated lot 55 | 80.37 m | Absent |
+| Isolated dealer 48 and lot 55 | 65.95 m | 65.95 m |
+| Isolated dealer 48 and main lot 54 | 56.71 m | Absent |
+
+Lot 54 retained ten PARK entries. Lot 55 listed only dealer 48, and dealer 48 listed only lot 55. The dealer's parking warning disappeared. The panel still reported no stock and no eligible buyers under the current settings.
+
+**Scope.** The missing cross-network connection also affects lot-to-lot candidate lists. The personal vehicle filter has no candidate to admit for that pair. No sale, private trip or emergency skill change was attempted. This comparison does not establish how a vehicle would move if a route were supplied separately.

@@ -35,8 +35,10 @@ defineFunction(main, void)
                 Log_PrintInfo(target);
                 Log_PrintInfo(distance);
             }
+            // Survey walking access from both dealers (41) and parking lots (38).
+            target = kind - 38;
             kind = kind - 41;
-            if (!kind)
+            if (!kind | !target)
             {
                 total = site.nWalkingBuildingNum;
                 for (pos=0, pos<total & pos<160, pos=pos+1)
