@@ -1,0 +1,44 @@
+include("include/SOVIETInstructions.txt");
+defineVariable(Vehicle, veh);
+defineVariable(int, count);
+defineVariable(int, idx);
+defineVariable(int, first);
+defineVariable(int, flag);
+defineVariable(int, dest);
+defineVariable(int, station);
+defineFunction(main, void)
+{
+    Script_SetUpdateFrequency(50000);
+    Log_PrintInfo("WP_BEGIN");
+    first = 0;
+    Vehicle_GetNumberOfVehicles(count);
+    for (idx=0, idx<count & idx<160, idx=idx+1)
+    {
+        veh.GetDataByIndex(idx);
+        if (veh.nValidRead)
+        {
+            if (veh.nSchedule_MovementBuildingNum>0)
+            {
+                flag = -1;
+                Vehicle_Schedule_StationIsWaypoint(idx, first, flag);
+                Log_PrintInfo("WP_ENTRY");
+                Log_PrintInfo(idx);
+                Log_PrintInfo(flag);
+                dest = -99;
+                Vehicle_MovementBuilding_GetID(idx, first, dest);
+                Log_PrintInfo(dest);
+                station = -99;
+                Vehicle_Schedule_StationGetBuildingID(idx, first, station);
+                Log_PrintInfo(station);
+                flag = veh.nBuilding_CurrentID;
+                Log_PrintInfo(flag);
+                flag = veh.nSchedule_MovementBuildingNum;
+                Log_PrintInfo(flag);
+                flag = veh.nPersonalCar_OwnerID;
+                Log_PrintInfo(flag);
+            }
+        }
+    }
+    Log_PrintInfo("WP_END");
+    Script_End();
+}

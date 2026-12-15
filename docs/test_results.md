@@ -616,3 +616,11 @@ All five complete Fiat arrivals in 180 samples used the diagonal. Slots 13 and 1
 **Practically tested.** The second run ended with 109 parsed time markers. Eight complete Fiat trips had a stable first schedule entry equal to the observed arrival (28 to 33 twice, 33 to 28, 25 to 46 twice, 25 to 28, 33 to 54 and 33 to 38). A 22 km/h bicycle targeting 25 crossed the diagonal as did Fiats targeting 25. The bicycle was already moving at the start, its owner index changed during sampling and the window ended on the diagonal. No matched complete bicycle and Fiat pair was established. No schedules were changed.
 
 **Further investigation required.** Read a genuine road waypoint from an idle reference vehicle's schedule and check whether it has a usable building ID or only a waypoint flag. A building-only insertion cannot be assumed to reproduce a hub waypoint. Test insertion only in a disposable copy with a confirmed ID and verify preservation of the original destination, ownership, parking and return. A waypoint would steer one trip, not enforce general road exclusion.
+
+### Phase A road waypoint control (1.2.0.9, Steam build 26953348)
+
+**Practically tested and confirmed.** Saved hubtest separately while paused. The owner's F 126p in depot 18 had one manually assigned road waypoint. Of 12 vehicles with a first stop in the snapshot, only slot 61 returned waypoint flag 1. Vehicle_MovementBuilding_GetID returned -1 and Vehicle_Schedule_StationGetBuildingID left the initialized -99 sentinel unchanged. Both getters agreed on nonnegative IDs for the other 11 entries.
+
+In this disposable session only, with the ownerless Fiat still in the depot, Vehicle_Schedule_AddNewStop(61, 25, 0) produced two entries. The original waypoint stayed first. The second entry was parking lot 25, shown as a 100% unload stop in the UI. After verifying both entries, Vehicle_Schedule_RemoveStop(61, 1) restored a single entry. A fresh read matched the original waypoint flag and both building getter results. No citizen trip was edited, no vehicle was dispatched and the diagnostic draft was restored.
+
+**Further investigation required.** This does not establish that order zero always appends or that a private vehicle can process an intermediate stop without ending its trip. No model-specific diversion was achieved.
