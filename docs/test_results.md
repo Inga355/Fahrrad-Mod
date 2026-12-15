@@ -561,3 +561,9 @@ Both post-build surveys agreed before and after advancing the simulation. Dealer
 Lot 54 retained ten PARK entries. Lot 55 listed only dealer 48, and dealer 48 listed only lot 55. The dealer's parking warning disappeared. The panel still reported no stock and no eligible buyers under the current settings.
 
 **Scope.** The missing cross-network connection also affects lot-to-lot candidate lists. The personal vehicle filter has no candidate to admit for that pair. No sale, private trip or emergency skill change was attempted. This comparison does not establish how a vehicle would move if a route were supplied separately.
+
+### Road construction and traffic controls (1.2.0.9, Steam build 26953348)
+
+**Practically checked in the UI.** In paused parkpair the road toolbar exposed asphalt construction, one-way designation and waypoint placement. Traffic simulation initially showed Simple. Temporarily selected Complex, reopened the road toolbar, restored Simple and verified it in game settings. No road or sign was placed and no new save was written manually.
+
+**Further investigation required.** The toolbar check did not establish the full sign catalogue or available weight increments. No custom road, lane or vehicle restriction was installed. No bicycle versus Fiat route test was performed. See the bicycle roads analysis for the proposed comparison.
