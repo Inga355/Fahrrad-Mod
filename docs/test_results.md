@@ -450,3 +450,38 @@ Distances are sums of sampled horizontal segments, excluding gaps, changes of ow
 **Strongly supported inference.** Both increases followed approaches to gas station 19 at (−3747.77, 2706.14). The last 20 L readings were about 17 and 36 m from its centre respectively. Both vehicles reversed course, reached 100 L between samples and subsequently parked. The snapshot also identified station 21 near the earlier depot refills. The precise pump interaction and station inventory were not sampled. Budget for a possible initial 80 L refill per vehicle even with negligible running consumption.
 
 **Further investigation required.** MinC retained its fuel system. This test cannot establish indefinite independence from refuelling or behaviour without a reachable station. A smaller tank paired with a proportionally smaller positive consumption rate could reduce the initial refill expense. Check parsing, starting level and measurable draw before adopting it. The previous MinD result rules out shrinking capacity alone at the tested rate.
+
+## Pace, traffic and proportional fuel scaling
+
+**Practically tested and confirmed** on 1.2.0.9, Steam build 26953348, 2026-12-15. [Procedure and model codes](technical_analysis.md#pace-and-small-tank-experiments). All eleven new workshop vehicles were purchased and driven. Definitions matched MinC except for names, speed and fuel settings. All use 5 kW. The first fleet is saved in scaletest. During an attempted restart of the reader a quick save accidentally replaced the disposable speedfleet checkpoint with the second group. The original 3 October copy was not found. Use speedmix as the earlier fallback. The game was left paused and the original measurement draft restored by hash.
+
+### Speed and passing
+
+Map metres per real second on the same roughly 102 m road section. Normal means outbound, fast means return. Columns show the first and second fleets. These are mixed traffic measurements, not isolated maximum speeds.
+
+| Model | Normal 1 | Fast 1 | Normal 2 | Fast 2 |
+|---|---:|---:|---:|---:|
+| MinC 22 | 6.11 | 17.47 | — | — |
+| Pace35 | 9.73 | 17.47 | 9.76 | 17.46 |
+| Pace40 | 6.61 | 21.55 | 7.17 | 31.08 |
+| Pace45 | 12.24 | 34.38 | — | — |
+| For T | — | — | 13.68 | 21.93 |
+
+The best short normal-speed windows for 35, 40 and 45 reached 9.86, 11.21 and 12.61 respectively. Traffic matters. During run 4 from 68.22 to 74.11 seconds Pace35 followed Micro9 at an almost constant 7.7 m separation. Pace40 passed the carriage near 60.7 seconds. In run 3 For T moved from behind Micro9 at 31.21 seconds to nearly alongside at 32.84 seconds (3.25 m lateral x difference), then ahead by 35.51 seconds. A slower vehicle can hold up followers and passing is possible. No network-wide jam rate was measured.
+
+The carriage crossed the normal-speed section across two log blocks. Within block 4 it covered about 62.4 m over 11.89 real seconds (5.25 m/s). Its return included about 95 m in 6.4 seconds (about 15 m/s) before the feed reading went negative. The final parked reading was −36308 ppm. Do not extrapolate further carriage endurance from this run. The earlier walking observations (8.6–9.1 normal and 24.5–26 fast) were on a different surface. Walkers outpaced the measured carriage. The early For T was faster than walking on the normal-speed straight. The 45 installed DLC3 definitions with SKILL_PERSONAL and MOVEMENT_SPEED span 50–140 km/h. The tested dlc3/vehicles/personal_for_t lists 1908–1927, 15 kW and 50 km/h. Only this early car was timed here.
+
+### Tank results
+
+| Group | $FUEL_CAPACITY | $FUEL_CONSUMPTION_PER_SECOND | Observed final fill |
+|---|---|---|---|
+| MinC and Pace35/40/45 | 0.1 | 1e-8 | All 100% in fleet 1 |
+| Tank3, Tank4 | 1e-3, 1e-4 | 1e-10, 1e-11 | Both 20% |
+| Tank5, Tank6 | 1e-5, 1e-6 | 1e-12, 1e-13 | Both 100% |
+| Micro6 through Micro9 | 1e-6 through 1e-9 | 1e-15 through 1e-18 | All 20% |
+
+Powers of ten above abbreviate full decimal strings in the installed files. The reader confirmed capacities down to 0.001 mL and 20% starting fill. All Micro variants returned to depot 14 with 200000 ppm in every available sample, including the final paused snapshot. Pace35 reached 100% and Pace40 remained at 20% in fleet 2. In fleet 1 decreases of only 0.08–0.11 ppm preceded fills. Tank6 took about 895 sampled metres on return versus 339 for Tank3. Even a very small refill can carry a large detour. The measured changes are near floating-point precision. The cause of the decreases and exact station trigger remain unproven.
+
+Four ended blocks contained 169, 170, 170 and 170 readable time markers. Occasional rows were missing. The first return recording included the end of outbound travel for two vehicles. Block 4 switched to fast after the carriage arrived. The fifth block was a two-frame paused check after return. No claim of continuous observation across gaps.
+
+**Further investigation required.** Micro9 is the smallest working combination tested, not a parser limit. The API exposes tank capacity but does not confirm the stored rate. Test Micro6 first in private ownership across reload and long journeys. A repeatable 1 mL setup would already make an 80% refill less than one mL. Keep the 22 km/h baseline for a range-first trial. Consider 35 km/h if trip completion or queuing warrants it.

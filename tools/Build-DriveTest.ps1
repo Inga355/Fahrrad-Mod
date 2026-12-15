@@ -1,7 +1,7 @@
-param([Parameter(Mandatory)][string]$GameRoot, [switch]$Install, [switch]$Fuel, [switch]$Minimum)
+param([Parameter(Mandatory)][string]$GameRoot, [switch]$Install, [switch]$Fuel, [switch]$Minimum, [switch]$Scale, [switch]$Micro)
 $ErrorActionPreference = 'Stop'
-if ($Fuel -and $Minimum) { throw 'Choose either -Fuel or -Minimum.' }
-$id = if ($Minimum) { '1900120126' } elseif ($Fuel) { '1900120125' } else { '1900120124' }
+if (@($Fuel,$Minimum,$Scale,$Micro | Where-Object { $_ }).Count -gt 1) { throw 'Choose one experiment.' }
+$id = if ($Micro) { '1900120128' } elseif ($Scale) { '1900120127' } elseif ($Minimum) { '1900120126' } elseif ($Fuel) { '1900120125' } else { '1900120124' }
 $media = Join-Path $GameRoot 'media_soviet'
 $draft = "$media/workshop_wip/3853762162"
 $base = "$draft/test_bicycle_0kw_22"
@@ -50,12 +50,35 @@ if ($Minimum) {
         MinD = @('$FUEL_CAPACITY 0.001', $rate)
     }
 }
+if ($Scale -or $Micro) {
+    $manifest[4] = '$ITEM_NAME "Bicycle speed and tank scale test"'
+    $variants = [ordered]@{}
+    if ($Scale) {
+        foreach ($speed in 35,40,45) {
+            $variants["Pace$speed"] = @('$FUEL_CAPACITY 0.1', '$FUEL_CONSUMPTION_PER_SECOND 0.00000001')
+        }
+        $prefix = 'Tank'
+        $powers = 3..6
+        $offset = 7
+    } else {
+        $manifest[4] = '$ITEM_NAME "Bicycle micro tank test"'
+        $prefix = 'Micro'
+        $powers = 6..9
+        $offset = 9
+    }
+    foreach ($digits in $powers) {
+        $variants["$prefix$digits"] = @(('$FUEL_CAPACITY 0.' + ('0' * ($digits-1)) + '1'),
+            ('$FUEL_CONSUMPTION_PER_SECOND 0.' + ('0' * ($digits+$offset-1)) + '1'))
+    }
+}
 foreach ($label in $variants.Keys) {
+    $speed = if ($label -match '^Pace(\d+)$') { $Matches[1] } else { '22' }
     $folder = 'bike5_' + $label.ToLowerInvariant()
     Copy-Item $base "$out/$folder" -Recurse
     $definition = foreach ($line in $lines) {
         switch ($line) {
-            '$NAME_STR "Test Bicycle 0 kW 22 km/h"' { '$NAME_STR "Bike5 ' + $label + ' 22 km/h"' }
+            '$NAME_STR "Test Bicycle 0 kW 22 km/h"' { '$NAME_STR "Bike5 ' + $label + ' ' + $speed + ' km/h"' }
+            '$MOVEMENT_SPEED 22' { '$MOVEMENT_SPEED ' + $speed }
             '$MOVEMENT_POWER_KW 0' {
                 '$MOVEMENT_POWER_KW 5'
                 $variants[$label]
