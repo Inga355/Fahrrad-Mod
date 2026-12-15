@@ -1,0 +1,46 @@
+param([Parameter(Mandatory)][string]$GameRoot, [switch]$Install)
+$ErrorActionPreference = 'Stop'
+$id = '1900120124'
+$media = Join-Path $GameRoot 'media_soviet'
+$draft = "$media/workshop_wip/3853762162"
+$base = "$draft/test_bicycle_0kw_22"
+$out = "$PSScriptRoot/../out/$id"
+$destination = "$media/workshop_wip/$id"
+foreach ($path in $out,$destination,"$GameRoot/../../workshop/content/784150/$id") {
+    if (Test-Path -LiteralPath $path) { throw "Already exists: $path" }
+}
+$owner = @(Get-Content "$draft/workshopconfig.ini" | Where-Object { $_ -match '^\$OWNER_ID\s+\d+\s*$' })
+$lines = Get-Content "$base/script.ini"
+$emitters = @(Get-Content "$media/vehicles/bust_skd_14Tr/script.ini" |
+    Where-Object { $_ -match '^\$PARTICLE_MOVEMENT train_eletric ' })
+if ($owner.Count -ne 1 -or $emitters.Count -ne 2 -or
+    $lines -notcontains '$MOVEMENT_POWER_KW 0' -or $lines -notcontains '$MOVEMENT_SPEED 22' -or
+    $lines -notcontains '$SKILL_PERSONAL 1' -or $lines -notcontains '$NAME_STR "Test Bicycle 0 kW 22 km/h"') {
+    throw 'Unexpected local bicycle or trolleybus definition.'
+}
+New-Item -ItemType Directory -Path $out | Out-Null
+Copy-Item "$draft/previewimage.png" $out
+$manifest = @('$ITEM_ID ' + $id
+    $owner[0]
+    '$ITEM_TYPE WORKSHOP_ITEMTYPE_VEHICLE'
+    '$VISIBILITY 2'
+    '$ITEM_NAME "Bicycle drive test"'
+    '$ITEM_DESC "Local experiment. Never publish."')
+foreach ($label in 'Wire','Control') {
+    $folder = 'bike5_' + $label.ToLowerInvariant()
+    Copy-Item $base "$out/$folder" -Recurse
+    $definition = foreach ($line in $lines) {
+        switch ($line) {
+            '$NAME_STR "Test Bicycle 0 kW 22 km/h"' { '$NAME_STR "Bike5 ' + $label + ' 22 km/h"' }
+            '$MOVEMENT_POWER_KW 0' {
+                '$MOVEMENT_POWER_KW 5'
+                if ($label -eq 'Wire') { $emitters }
+            }
+            default { $line }
+        }
+    }
+    $definition | Set-Content "$out/$folder/script.ini" -Encoding ascii
+    $manifest += '$OBJECT_VEHICLE ' + $folder
+}
+($manifest + '$END') | Set-Content "$out/workshopconfig.ini" -Encoding ascii
+if ($Install) { Copy-Item $out $destination -Recurse }

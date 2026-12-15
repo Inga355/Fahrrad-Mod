@@ -1,0 +1,50 @@
+include("include/SOVIETInstructions.txt");
+
+defineVariable(Vehicle, veh);
+defineVariable(int, count);
+defineVariable(int, idx);
+defineVariable(int, kind);
+defineVariable(int, diff);
+defineVariable(int, flag);
+defineVariable(float, value);
+
+defineFunction(main, void)
+{
+    Script_SetUpdateFrequency(50000);
+    Log_PrintInfo("DRIVE_BEGIN");
+    Vehicle_GetNumberOfVehicles(count);
+    for (idx=0, idx<count & idx<128, idx=idx+1)
+    {
+        veh.GetDataByIndex(idx);
+        if (veh.nValidRead)
+        {
+            kind = 0;
+            strcmp(veh.sIdent, "1900120124/bike5_wire", diff);
+            if (!diff) { kind = 1; }
+            strcmp(veh.sIdent, "1900120124/bike5_control", diff);
+            if (!diff) { kind = 2; }
+            strcmp(veh.sIdent, "3853762162/test_bicycle_0kw_22", diff);
+            if (!diff) { kind = 3; }
+            if (kind)
+            {
+                Log_PrintInfo("DRIVE_V");
+                Log_PrintInfo(idx);
+                Log_PrintInfo(kind);
+                value = veh.fType_EnginePower;
+                Log_PrintInfo(value);
+                flag = veh.bType_MovementElectric;
+                Log_PrintInfo(flag);
+                value = veh.fType_FuelCapacity;
+                Log_PrintInfo(value);
+                value = veh.fFuel_Current;
+                Log_PrintInfo(value);
+                value = veh.vPosition.x;
+                Log_PrintInfo(value);
+                value = veh.vPosition.z;
+                Log_PrintInfo(value);
+            }
+        }
+    }
+    Log_PrintInfo("DRIVE_END");
+    Script_End();
+}
