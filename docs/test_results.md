@@ -524,3 +524,13 @@ The engine visibly left the road and used different branches to reach the two bu
 The vacant house had a confirmed simulated fire. All 108 readable observations showed an active fire, two or three station workers and truck 81 stationary at station 49. The game clock advanced from 1.23 to 25.21 seconds during sampling, then repeated the paused time. Manual dispatch highlighted the house in red with “Keine Straßenverbindung mit dem Bauamt.” This wording appeared in the fire station tool. It does not establish how construction vehicles route.
 
 **Interpretation.** The pedestrian link did not allow fire dispatch onto a second road network in this layout. A successful final footpath approach does not establish a general shortcut permission.
+
+### Direct footpath to the same house (1.2.0.9, Steam build 26953348)
+
+**Practically tested and confirmed.** With the same fire still active, the owner added a direct footpath from the main road loop to house 53 and retained its isolated road entrance. Station 49 now listed 26 buildings including 53. Depot 47 and dealer 48 remained absent. No second fire or new manual dispatch was requested.
+
+Truck 81 left automatically on resuming play. Its first observations away from station 49, at house 53, leaving 53 and back at 49 were at 3.69, 47.81, 66.07 and 98.69 seconds on the script clock. The game reported “Feuer gelöscht!” and the truck was visible returning along the new path. The outbound approach ran at normal speed. Fast mode was enabled partway through the return.
+
+**Estimate.** Outbound samples 76–87 on the straight approach span about 57 m in X/Z before the building entry shift. This is a partial segment, not a measured length limit. The complete sampled round trip was about 939 m including entry shifts.
+
+**Further investigation required.** In this layout a direct pedestrian entrance enabled service despite the isolated road entrance. The two road networks remained separate for dispatch purposes. Private bicycle access and route preference with two reachable approaches remain untested. Local save fireisle preserves the pre-fire layout and firelink preserves the result.
