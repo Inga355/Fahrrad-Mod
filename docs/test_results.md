@@ -359,3 +359,19 @@ The section spans about 68 map metres. At normal speed the bicycles averaged abo
 **Further investigation required.** Person samples at both settings produced no reliable continuous walking track. Many positions were outside the town, stationary or shared. The last capture lacked an end marker. Do not infer a pedestrian speed or relative scaling from vehicle data. For an independent check, use a straight gravel path beside two surveyed landmarks, keep the camera fixed, follow one visibly walking adult between both marks and time at least three uninterrupted crossings per setting. Record path length, direction and elapsed real seconds. Exclude queueing, parking and boarding. Compare distance divided by elapsed time on the same surface. [Footpath surface differences](https://wiki.hoodedhorse.com/Workers_Resources_Soviet_Republic/Footpaths).
 
 The initial experimental script used an array for log output and a critical section. Its log contained repeated single characters and the game exited. Cause unresolved. After restarting from speedbase, scalar logging without a critical section completed both transfer batches. No repeated game exit was observed. Use disposable saves. The rebuilt optional dealer/range/parking helper passed local policy assertions for both variants. Live enforcement for the 30 km/h variant remains untested.
+
+## 5 kW private vehicle drive comparison
+
+**Practically tested and confirmed** on 1.2.0.9, Steam build 26953348. After a delayed initial load and restart, speedfleet loaded with both variants enabled. No causal link to the earlier delay was established. With stock routing, the Inkershta road depot showed only Control in the Bike5 search. The normal Přemo dealer offered both. Two Wire vehicles and one Control were purchased there. The separate drivewire save preserves the result on 6 October 1980. The depot Control remained parked and is excluded from the road comparison.
+
+| Model | Script power | Electric flag | Observed result |
+|---|---:|---:|---|
+| Original 22 | 0 kW | 0 | Zero reported capacity, moved between snapshots despite the previously observed 500 V display |
+| Bike5 Wire (two units) | 5 kW | 1 | Zero reported capacity, 500 V, both assigned to different residents, one passenger and a parking reservation each, route warning, 0.00 km |
+| Bike5 Control | 5 kW | 0 | Assigned and moving at 22 km/h, fuel gauge dropped from 20% to 15% |
+
+The two Wire positions were unchanged from purchase. The dealer Control moved approximately 225 m in a straight line between snapshots. Use the vehicle panel for fuel percentages because script logging rounds the small raw values to two decimals. The station target field stayed at -1 even for the moving private Control. Use the displayed parking reservation for private trips.
+
+**Not supported in this setup.** Adding the two stock trolleybus emitters does not provide usable private travel on this ordinary road network. The original 0 kW model has a different electric flag. A voltage dial alone cannot establish propulsion type.
+
+**Further investigation required.** A requirement for trolley infrastructure is consistent with the depot exclusion and route warnings. No electrified comparison route was built. The precise failing route check remains unknown. Keep Wire experimental and use speedfleet for further work. The temporary measurement script was restored.

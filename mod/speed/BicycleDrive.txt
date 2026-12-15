@@ -42,6 +42,10 @@ defineFunction(main, void)
                 Log_PrintInfo(value);
                 value = veh.vPosition.z;
                 Log_PrintInfo(value);
+                flag = veh.nPersonalCar_OwnerID;
+                Log_PrintInfo(flag);
+                flag = veh.nBuilding_StationBuildingTargetID;
+                Log_PrintInfo(flag);
             }
         }
     }
