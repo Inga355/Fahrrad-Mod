@@ -316,3 +316,25 @@ The mixed run recorded 1,036 offer checks, 1,023 verified skips and 13 common ex
 The helper detached normally after 2,080 candidate checks, zero unresolved contexts counted and 1,183 verified skips. Counts include repeated and intermediate candidates. No simulation trips ran in this test.
 
 **Further investigation required.** Concurrent coverage, cached purchase commands, freight, reload, other currencies with eligible models and other builds remain unverified. The earlier mixed-stock results describe the default simulation mode.
+
+## Unified session
+
+**Practically tested and confirmed on 2026-12-15.** The installed executable matched the pinned 1.2.0.9 hash (Steam build 26953348). MSVC x64 /W4 compilation and policy assertions passed. The owner reopened stopsave. Tests ran at normal speed from 15 to 18 September 1980. No manual save was made.
+
+- Both early searches, final ranking, dealer selection, home assignment and dealer exit ran on the window thread. Catalog candidates ran on a different thread. No pause or mode switch was needed between shopping and simulation.
+- With Workshop enabled, dealer 44 listed only the 22 km/h bicycle at 12 rubles. Bought one additional bicycle. Two bicycle handovers reserved lots 43 and 39. Arrival at rack 43 was confirmed. Arrival at 39 was not verified.
+- Ordinary dealer 31 showed five original pages. Bought an F 126p there. Its allocation skipped rack 43 and reserved ordinary lot 39. Final visitor ranking also skipped a Fiat at 43. The first rack sample already showed two Fiat reservations. One later appeared current there. The rule protects existing home returns.
+- Both early searches retained a 512.43 m bicycle candidate and rejected 1,680.59 m. The 1,387.80 m link from 43 to 33 was also rejected.
+
+| First run | Checks | Verified skips |
+| --- | ---: | ---: |
+| Catalog across both dealers | 1792 | 895 |
+| Dealer offers | 3 | 0 |
+| Home selection | 29 | 2 |
+| Early search 1 | 104 | 19 |
+| Final ranking | 16 | 1 |
+| Early search 3 | 1136 | 192 |
+
+All three retained offers reached the common exit. No unresolved contexts were counted. These are candidate checks, not unique trips. Mixed stock rejection was tested separately in the earlier dealer experiment.
+
+After rebuilding, the untimed default launcher repeated the bicycle-only list (896 checks, 895 skips), both early searches and final ranking. Both sessions detached normally via the stop marker. **Further investigation required** for extended runtime, repeated game restarts, load transitions and different thread scheduling.

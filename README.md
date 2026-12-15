@@ -6,7 +6,7 @@ Use **Test Bicycle 0 kW 22 km/h** (`test_bicycle_0kw_22`) for development. It us
 
 ## Run the combined dealer, rack and 1,200 m experiment
 
-Build ParkingProbe below. Load a disposable save in Steam and pause. From the repository root run `.\tools\Start-BicycleRange.ps1` in PowerShell, wait for attachment and resume play. The equivalent manual command is `out\ParkingProbe.exe PID 1800 --combined`. The prototype expires after 30 minutes by default. Keep the console open and restart it for another session. Stop early with Ctrl+C and wait for detachment. Stock selection resumes on detach. Trips already chosen can persist.
+Build ParkingProbe below. Load a disposable save in Steam and pause. From the repository root run `.\tools\Start-BicycleRange.ps1` in PowerShell, wait for attachment and resume play. The equivalent manual command is `out\ParkingProbe.exe PID 0 --unified`. The launcher now runs until stopped or the game exits. Use `-Seconds 300` for a timed test. Keep the console open. Stop with Ctrl+C and wait for detachment. Stock selection resumes on detach. Trips already chosen can persist.
 
 Only `3853762162/test_bicycle_0kw_22` is registered. Each recognized search compares the stored road length from the current lot with 1,200 m. Longer candidates are skipped unless the destination matches the tentative reserved lot or required context is missing. This is a per-leg rule. A [1,680.59 m reserved return](docs/test_results.md#confirmed-long-return) completed with the filter active. Chained trips can still lead far from home. A later parking choice can also differ from the early candidate. Combined mode checks final ranking again when the directional link is readable. Manual --limit retains the older range-only experiment. No loader, installation or save conversion is required. Debugger overhead makes this a test tool. See [live evidence and limits](docs/test_results.md#active-bicycle-range-filter).
 
@@ -22,14 +22,15 @@ Pause and detach before loading another save. Restart the helper after loading. 
 
 Run `.\tools\Build-TestRack.ps1 -GameRoot "D:\SteamLibrary\steamapps\common\SovietRepublic" -Dealer` after preparing the vehicle draft. Check that 1900120121 is unused in WIP and subscriptions. Copy the complete generated `out/1900120121` folder into `media_soviet/workshop_wip`. Never publish this synthetic item. Reload a disposable save and search Workshop buildings for **Test Bicycle Dealer**. Provide workers, eligible residents, road access and available parking. Keep the draft installed for dependent saves.
 
-Rebuild ParkingProbe and use the same combined launcher. Only the registered bicycle can be handed to citizens by this dealer on the tested path. Ordinary dealers stay mixed. The default simulation mode still lists cars. Use the optional shopping mode below to narrow the list. Supply bicycles only. An unwanted car occupies space, attracts repeated checks and may sell whenever the helper is inactive, including around reload. Pause and detach before loading. Restart after loading. See [dealer evidence](docs/test_results.md#bicycle-dealer).
+Rebuild ParkingProbe and use the same combined launcher. Only the registered bicycle can be handed to citizens by this dealer on the tested path. Ordinary dealers stay mixed. The default launcher filters fresh purchase lists while the simulation runs. Supply bicycles only. An unwanted car occupies space, attracts repeated checks and may sell whenever the helper is inactive, including around reload. Pause and detach before loading. Restart after loading. See [dealer evidence](docs/test_results.md#bicycle-dealer).
 
 ### Bicycle dealer purchase test
 
-1. Rebuild ParkingProbe. Pause the disposable game and close all purchase dialogs. Stop any running helper and wait for detachment.
-2. Run `.\tools\Start-BicycleRange.ps1 -PausedShopping` and wait for attachment. This selects `--catalog`. Keep the simulation paused because the catalog borrows one early destination check.
-3. Open ruble purchases at Test Bicycle Dealer and enable **Workshop objects**. Expect only Test Bicycle 0 kW 22 km/h when eligible. An empty list is normal with Workshop disabled. Close and reopen stale lists. If cars appear, stop before buying.
-4. Close the dialog, stop the helper and wait for detachment. Run the launcher without the switch before resuming simulation. Repeat this sequence for another filtered purchase.
+1. Start the default launcher as described above with purchase dialogs closed.
+2. Resume normal speed. Open ruble purchases at Test Bicycle Dealer and enable **Workshop objects**. Only Test Bicycle 0 kW 22 km/h should appear when eligible. With Workshop disabled the list can be empty. Stop before buying if cars appear.
+3. Check an ordinary dealer for stock cars. No helper change or pause is needed between purchases and trips.
+
+The observed game threads have different roles. Recheck on each setup. See [unified test results](docs/test_results.md#unified-session). Legacy `--combined` omits purchase filtering. Legacy `-PausedShopping` is for paused diagnostics only.
 
 The filter acts when the list is built. Cached entries, direct deliveries and other purchase paths have no transaction guard. See [purchase tests](docs/test_results.md#dealer-purchase-catalog).
 
@@ -79,7 +80,7 @@ The 18 and 25 km/h variants remain available as controls. See the [speed compari
 
 ## Optional live parking diagnostic
 
-[ParkingProbe](tools/ParkingProbe.cpp) observes candidate searches on Windows x64, game 1.2.0.9, Steam build 26953348. Observation is the default. The explicit `--combined`, `--limit`, `--trip-test` and `--rack-test` modes can change selection. See [measurements](docs/test_results.md#live-parking-diagnostic) and [build-specific offsets](docs/technical_analysis.md#local-destination-selection-analysis).
+[ParkingProbe](tools/ParkingProbe.cpp) observes candidate searches on Windows x64, game 1.2.0.9, Steam build 26953348. Observation is the default. The explicit `--unified`, `--catalog`, `--combined`, `--limit`, `--trip-test` and `--rack-test` modes can change selection. See [measurements](docs/test_results.md#live-parking-diagnostic) and [build-specific offsets](docs/technical_analysis.md#local-destination-selection-analysis).
 
 Build from the repository root in an x64 Visual Studio Native Tools command prompt with the Windows SDK.
 
@@ -94,7 +95,7 @@ Run the standalone policy checks from the same prompt with `cl /nologo /std:c++1
 
 Replace PID with the running game's numeric process ID. Load a disposable save first. Use one debugger only. The tool checks the executable hash and live instructions, temporarily sets hardware breakpoints on game threads and resumes execution after each observation. Debugging can stall or disrupt the game. Keep console output flowing. No game code, files or simulation values are patched.
 
-Run the simulation during the 1–1800 second window. Stop with Ctrl+C or create an empty `ParkingProbe.stop` in the launch directory. Wait for `Detached.` before closing the terminal. Remove the marker before reuse. Avoid forced termination. If cleanup fails, restart the game from the disposable save before retrying. Revalidate every offset on a new build.
+Timed runs accept 1–1800 seconds. Only `--unified` also accepts 0 for no timer. Stop with Ctrl+C or create an empty `ParkingProbe.stop` in the launch directory. Wait for `Detached.` before closing the terminal. Remove the marker before reuse. Avoid forced termination. If cleanup fails, restart the game from the disposable save before retrying. Revalidate every offset on a new build.
 
 Output is console-only. Up to 256 distinct candidate rows are printed, with aggregate counts including repeats. Only the exact local 22 km/h model receives a trial classification. Treat possible home matches as provisional. An observed candidate may fail later game checks.
 

@@ -46,4 +46,10 @@ The combined helper temporarily reuses two hardware slots on the individual thre
 
 ## Paused purchase experiment
 
-The four hardware breakpoint slots are already occupied during simulation. The explicit --catalog mode assigns slot 2 (zero-based) to catalog construction across threads, replacing the secondary early trip check. Final ranking and dealer handover remain armed. Pause manually for the whole experiment. The helper cannot enforce pause. Keep --combined as the simulation default until both paths can run together with verified coverage. Reopen purchase dialogs across mode changes. The stock game owns sorting, prices, payment and inventory.
+The four hardware breakpoint slots are already occupied during simulation. The explicit --catalog mode assigns slot 2 (zero-based) to catalog construction across threads, replacing the secondary early trip check. Final ranking and dealer handover remain armed. Pause manually for the whole experiment. The helper cannot enforce pause. Retain this legacy mode only for comparison. Reopen purchase dialogs across mode changes. The stock game owns sorting, prices, payment and inventory.
+
+## Unified session
+
+The launcher selects --unified with no timer. Window ownership is resolved for the target process at each attachment. Missing or ambiguous visible owner threads prevent startup. The window thread keeps both early searches. Other threads use the third hardware slot for the catalog. All threads keep the first early search, final ranking and dealer logic including its temporary slot changes. New threads use the same mapping. Window thread exit ends the session. No software breakpoints, injected module, file patch or external loader are required.
+
+This relies on observed scheduling. A catalog on the window thread or a secondary search on a worker would escape that check. The helper cannot detect every such change. Revalidate on other installations. Detach before switching saves.

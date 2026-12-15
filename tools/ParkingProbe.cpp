@@ -24,6 +24,21 @@ bool enforce;
 bool tripTest, waitingForRemoteLot, familyTest;
 bool rackMode, combined;
 bool catalog;
+bool unified;
+DWORD windowThread;
+
+#pragma comment(lib, "user32.lib")
+BOOL CALLBACK gameWindow(HWND window, LPARAM pid)
+{
+    DWORD owner{};
+    DWORD thread = GetWindowThreadProcessId(window, &owner);
+    if (owner == static_cast<DWORD>(pid) && IsWindowVisible(window) && !GetWindow(window, GW_OWNER))
+    {
+        if (windowThread && windowThread != thread) return FALSE;
+        windowThread = thread;
+    }
+    return TRUE;
+}
 constexpr Address catalogSite = 0x3fd006, catalogNext = 0x3fd5cf;
 unsigned catalogChecks, catalogSkips, catalogUnknown;
 int rackId;
@@ -85,7 +100,7 @@ Address pointer(Address address)
 
 bool signaturesMatch()
 {
-    if (catalog)
+    if (catalog || unified)
     {
         BYTE bytes[6];
         const BYTE check[] = {0x41,0x83,0xfc,7,0x0f,0x84};
@@ -812,6 +827,13 @@ bool skipCatalog(const CONTEXT &c)
     return skip;
 }
 
+// The pinned build ran both early searches on the window thread and
+// catalog construction on a worker. Resolve the window owner on every attach.
+Address thirdSlot(DWORD id)
+{
+    return catalog || (unified && id != windowThread) ? catalogSite : sites[2];
+}
+
 struct Thread
 {
     HANDLE handle;
@@ -836,8 +858,7 @@ bool arm(DWORD id)
     threads.emplace(id, Thread{thread, c});
     c.Dr0 = base + sites[0];
     c.Dr1 = base + sites[1];
-    // Paused shopping borrows the secondary early search slot on all threads.
-    c.Dr2 = base + (catalog ? catalogSite : sites[2]);
+    c.Dr2 = base + thirdSlot(id);
     c.Dr3 = base + (combined ? offerSite : sites[3]);
     c.Dr7 = (c.Dr7 & ~0xffff00ffULL) | 0x55;
     return SetThreadContext(thread, &c) != FALSE;
@@ -888,13 +909,16 @@ DWORD exception(const DEBUG_EVENT &event, bool &initialBreak, bool draining)
         // During this thread's synchronous dealer call, borrow early search
         // slot 0 for the common exit and use slot 3 for home allocation.
         bool &inside = it->second.inDealer;
-        Address site = catalog && i == 2 ? catalogSite :
+        Address site = i == 2 ? thirdSlot(event.dwThreadId) :
                        combined && inside && i == 0 ? dealerEnd :
                        combined && !inside && i == 3 ? offerSite : sites[i];
         if (c.Rip != base + site || (!draining && !(c.Dr6 & (1ULL << i))))
             continue;
         if (!draining)
         {
+            static std::set<std::pair<DWORD,Address>> reported;
+            if (unified && reported.size() < 64 && reported.emplace(event.dwThreadId, site).second)
+                printf("thread=%lu site=%llx\n", event.dwThreadId, site);
             if (site == catalogSite)
             {
                 if (skipCatalog(c)) c.Rip = base + catalogNext;
@@ -956,7 +980,8 @@ DWORD positiveNumber(const wchar_t *text)
 int wmain(int argc, wchar_t **argv)
 {
     catalog = argc == 4 && !wcscmp(argv[3], L"--catalog");
-    combined = catalog || (argc == 4 && !wcscmp(argv[3], L"--combined"));
+    unified = argc == 4 && !wcscmp(argv[3], L"--unified");
+    combined = unified || catalog || (argc == 4 && !wcscmp(argv[3], L"--combined"));
     rackMode = combined || (argc == 4 && !wcscmp(argv[3], L"--rack-audit")) ||
                (argc == 5 && !wcscmp(argv[3], L"--rack-test"));
     if (rackMode && argc == 5)
@@ -988,15 +1013,26 @@ int wmain(int argc, wchar_t **argv)
         sites[0] = 0x869d31;
     if (argc != 3 && !education && !enforce && !familyTest)
     {
-        puts("Usage: ParkingProbe.exe SOVIET64_PID seconds (1..1800) [--education|--limit|--combined|--catalog|--trip-test|--family-test|--rack-audit|--rack-test LOT_ID].");
+        puts("Usage: ParkingProbe.exe SOVIET64_PID seconds (1..1800, 0 for untimed --unified) [--education|--limit|--unified|--combined|--catalog|--trip-test|--family-test|--rack-audit|--rack-test LOT_ID].");
         return 2;
     }
     DWORD pid = positiveNumber(argv[1]);
     unsigned seconds = positiveNumber(argv[2]);
-    if (!pid || !seconds || seconds > 1800)
+    const bool continuous = unified && !wcscmp(argv[2], L"0");
+    if (!pid || (!seconds && !continuous) || seconds > 1800)
         return 2;
     if (catalog) puts("Paused shopping only. Reopen purchase dialogs. Restore --combined before resuming.");
     setvbuf(stdout, nullptr, _IONBF, 0);
+    if (unified)
+    {
+        if (!EnumWindows(gameWindow, pid) || !windowThread)
+        {
+            puts("Expected one visible game window thread. No filters attached.");
+            return 2;
+        }
+        printf("Window thread=%lu. Reopen purchase dialogs and enable Workshop objects.\n", windowThread);
+    }
+    if (continuous) puts("No timer. Stop with Ctrl+C and wait for detachment before reloading.");
     if (GetFileAttributesW(L"ParkingProbe.stop") != INVALID_FILE_ATTRIBUTES)
     {
         puts("Remove the previous ParkingProbe.stop file before starting.");
@@ -1031,7 +1067,9 @@ int wmain(int argc, wchar_t **argv)
         DebugActiveProcessStop(pid);
         return 1;
     }
-    if (combined)
+    if (unified)
+        puts("Unified catalog, dealer, rack and 1200 m filter. Detach before reloading.");
+    else if (combined)
         puts("Combined dealer, rack and 1200 m bicycle filter. Detach before reloading.");
     else if (rackMode)
         printf("Parking experiment, lot=%d (0 observes only). Range off. Do not reload or rebuild the lot.\n", rackId);
@@ -1043,7 +1081,7 @@ int wmain(int argc, wchar_t **argv)
     ULONGLONG deadline = GetTickCount64() + seconds * 1000ULL;
     for (;;)
     {
-        if (!draining && (failed || stopping || GetTickCount64() >= deadline ||
+        if (!draining && (failed || stopping || (!continuous && GetTickCount64() >= deadline) ||
                           GetFileAttributesW(L"ParkingProbe.stop") != INVALID_FILE_ATTRIBUTES))
         {
             restore();
@@ -1088,6 +1126,11 @@ int wmain(int argc, wchar_t **argv)
             }
             break;
         case EXIT_THREAD_DEBUG_EVENT:
+            if (unified && e.dwThreadId == windowThread && !draining)
+            {
+                puts("Game window thread exited. Stopping filters.");
+                stopping = 1;
+            }
             if (auto it = threads.find(e.dwThreadId); it != threads.end())
             {
                 CloseHandle(it->second.handle);
@@ -1123,7 +1166,7 @@ int wmain(int argc, wchar_t **argv)
     for (auto &[id, t] : threads)
         CloseHandle(t.handle);
     CloseHandle(game);
-    if (catalog)
+    if (catalog || unified)
         printf("catalog checks=%u unresolved=%u verified_skips=%u\n", catalogChecks, catalogUnknown, catalogSkips);
     if (!enforce)
         printf("site=2 prerequisite passed=%u skipped=%u linked_vehicle_checks=%u\n", gatePassed, gateSkipped,
